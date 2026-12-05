@@ -32,7 +32,7 @@ import {
 } from '@/components/ui/avatar';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { SubZeroLogo } from '@/components/ui/logo';
+import { SubZeroLogo } from '@/components/brand/subzero-logo';
 import { NotificationCenter } from './components/notification-center';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { AIChat } from '@/components/dashboard/ai-chat';
@@ -107,8 +107,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-sidebar-border bg-sidebar">
                 {/* Logo */}
                 <Link href="/" className="flex h-16 items-center gap-2 px-6 border-b border-sidebar-border hover:opacity-80 transition-opacity">
-                    <SubZeroLogo className="h-8 w-8" />
-                    <span className="text-lg font-bold tracking-tight">SubZero</span>
+                    <SubZeroLogo className="h-8 w-8" showWordmark wordmarkClassName="text-lg" />
                 </Link>
 
                 {/* Navigation */}
@@ -191,8 +190,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     <aside className="absolute left-0 top-0 h-full w-64 bg-sidebar border-r border-sidebar-border">
                         <div className="flex h-16 items-center justify-between px-6 border-b border-sidebar-border">
                             <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity" onClick={() => setSidebarOpen(false)}>
-                                <SubZeroLogo className="h-8 w-8" />
-                                <span className="text-lg font-bold">SubZero</span>
+                                <SubZeroLogo className="h-8 w-8" showWordmark wordmarkClassName="text-lg" />
                             </Link>
                             <Button
                                 variant="ghost"

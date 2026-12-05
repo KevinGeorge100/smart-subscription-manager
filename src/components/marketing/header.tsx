@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { SubZeroLogo } from '@/components/ui/logo';
+import { SubZeroLogo } from '@/components/brand/subzero-logo';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -27,8 +27,7 @@ export function MarketingHeader() {
         <div className="flex h-14 items-center px-4 gap-2">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <SubZeroLogo className="h-7 w-7" />
-            <span className="text-base font-bold tracking-tight">SubZero</span>
+            <SubZeroLogo className="h-7 w-7" showWordmark wordmarkClassName="text-base" />
           </Link>
 
           {/* Nav links — centered */}

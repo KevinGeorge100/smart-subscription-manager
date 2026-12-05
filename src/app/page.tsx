@@ -12,7 +12,7 @@ import {
   MailCheck,
   ShieldCheck,
 } from 'lucide-react';
-import { SubZeroLogo } from '@/components/ui/logo';
+import { SubZeroLogo } from '@/components/brand/subzero-logo';
 import { DashboardPreview } from './home-preview';
 import styles from './home.module.css';
 
@@ -37,8 +37,7 @@ function HomepageHeader() {
     <header className={styles.header}>
       <div className={styles.navInner}>
         <Link className={styles.brand} href="/" aria-label="SubZero home">
-          <SubZeroLogo className={styles.brandMark} />
-          <span>SubZero</span>
+          <SubZeroLogo className={styles.brandMark} showWordmark />
         </Link>
 
         <nav className={styles.navLinks} aria-label="Main navigation">
@@ -86,8 +85,7 @@ function HomepageFooter() {
       <div className={styles.footerInner}>
         <div className={styles.footerBrand}>
           <Link className={styles.brand} href="/" aria-label="SubZero home">
-            <SubZeroLogo className={styles.brandMark} />
-            <span>SubZero</span>
+            <SubZeroLogo className={styles.brandMark} showWordmark />
           </Link>
           <p>Recurring spend, in plain sight.</p>
         </div>

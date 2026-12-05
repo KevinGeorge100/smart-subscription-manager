@@ -14,7 +14,7 @@ import { X, Send, Sparkles, Bot } from 'lucide-react';
 import { useUser, useFirebase } from '@/firebase';
 import { getIdToken } from 'firebase/auth';
 import { cn } from '@/lib/utils';
-import { SubZeroLogo } from '@/components/ui/logo';
+import { SubZeroLogo } from '@/components/brand/subzero-logo';
 import { RetryError } from '@/components/retry-error';
 
 // ── Types ─────────────────────────────────────────────────────────────────────

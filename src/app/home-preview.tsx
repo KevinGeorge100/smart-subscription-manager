@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, CreditCard } from 'lucide-react';
-import { SubZeroLogo } from '@/components/ui/logo';
+import { SubZeroLogo } from '@/components/brand/subzero-logo';
 import styles from './home.module.css';
 
 const sampleSubscriptions = [
@@ -43,8 +43,8 @@ export function DashboardPreview() {
       <div className={styles.previewCard} role="region" aria-label="Interactive illustrative SubZero dashboard preview">
         <div className={styles.previewTopbar}>
           <div className={styles.previewIdentity}>
-            <SubZeroLogo className={styles.previewLogo} />
-            <span>SubZero</span><span className={styles.previewSlash}>/</span><span className={styles.previewOverview}>Overview</span>
+            <SubZeroLogo className={styles.previewLogo} showWordmark />
+            <span className={styles.previewSlash}>/</span><span className={styles.previewOverview}>Overview</span>
           </div>
           <span className={styles.sampleBadge}>SAMPLE DATA · ILLUSTRATIVE</span>
         </div>

@@ -66,7 +66,7 @@
   gap: 34px;
 }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--bone); font-size: 18px; font-weight: 750; letter-spacing: -.045em; white-space: nowrap; }
-.brandMark { width: 31px; height: 31px; filter: hue-rotate(-70deg) saturate(.9); }
+.brandMark { width: 31px; height: 31px; }
 .navLinks { display: flex; margin-left: auto; align-items: center; gap: 30px; }
 .navLinks a, .loginLink { min-height: 48px; display: inline-flex; align-items: center; color: var(--muted); font-size: 12px; font-weight: 600; transition: color .18s ease; }
 .navLinks a:hover, .loginLink:hover { color: var(--mint); }
@@ -169,7 +169,7 @@
 .previewCard { overflow: hidden; border-radius: 12px; }
 .previewTopbar { display: flex; min-height: 58px; padding: 0 18px; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--hairline); }
 .previewIdentity { display: flex; min-width: 0; align-items: center; gap: 7px; color: var(--bone); font-size: 12px; font-weight: 720; }
-.previewLogo { width: 22px; height: 22px; filter: hue-rotate(-70deg) saturate(.9); }
+.previewLogo { width: 22px; height: 22px; }
 .previewSlash { margin-left: 4px; color: #55555A; }
 .previewOverview { color: var(--eyebrow); font-size: 10px; font-weight: 500; }
 .sampleBadge { flex: 0 0 auto; border: 1px solid rgba(30, 227, 168, .22); border-radius: 4px; padding: 6px 8px; color: var(--mint); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8px; font-weight: 650; letter-spacing: .06em; }

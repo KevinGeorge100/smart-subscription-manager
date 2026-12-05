@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { SubZeroLogo } from '@/components/ui/logo';
+import { SubZeroLogo } from '@/components/brand/subzero-logo';
 
 type AuthShellProps = {
   title: string;
@@ -29,9 +29,8 @@ const securityPoints = [
 
 function Brand() {
   return (
-    <Link href="/" aria-label="SubZero home" className="inline-flex min-h-12 items-center gap-2.5 rounded-md text-[#F5F5F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1EE3A8]">
-      <SubZeroLogo className="h-8 w-8" />
-      <span className="text-xl font-bold tracking-[-0.045em]">SubZero</span>
+    <Link href="/" aria-label="SubZero home" className="inline-flex min-h-12 items-center rounded-md text-[#F5F5F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1EE3A8]">
+      <SubZeroLogo className="h-8 w-8" showWordmark wordmarkClassName="text-xl" />
     </Link>
   );
 }
