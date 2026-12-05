@@ -27,13 +27,15 @@ export function useAnalytics(subscriptions: Subscription[]) {
             const date = subMonths(now, i);
             points.push({
                 month: format(date, 'MMM yy'),
-                actual: round(baseMonthlyCost),
+                // Historical months show today's subscription run-rate as context,
+                // not actual past charges or a reconstruction from start dates.
+                runRateEstimate: round(baseMonthlyCost),
             });
         }
 
         points.push({
             month: currentMonthLabel,
-            actual: round(baseMonthlyCost),
+            runRateEstimate: round(baseMonthlyCost),
             projected: round(baseMonthlyCost),
         });
 

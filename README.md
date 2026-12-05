@@ -34,7 +34,7 @@ flowchart LR
     Web --> Logs[Structured JSON logs]
 ```
 
-The browser holds the Firebase client session. Protected server actions and AI routes verify Firebase identity before privileged Firestore operations. Gmail tokens are encrypted before storage; email content is used for extraction and is excluded from application logs. See the [architecture guide](./docs/ARCHITECTURE.md) for data flow and trust boundaries.
+The browser holds the Firebase client session. Protected server actions and AI routes verify Firebase identity before privileged Firestore operations. When a user starts a scan, candidate Gmail message text is sent to Google Gemini to extract subscription details; receipt text and model prompts/responses are excluded from application logs. Gmail refresh tokens are encrypted before storage. See the [architecture guide](./docs/ARCHITECTURE.md) for data flow and trust boundaries.
 
 ## DevOps & Production Engineering
 

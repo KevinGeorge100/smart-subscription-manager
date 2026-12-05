@@ -27,6 +27,8 @@ flowchart LR
 
 The user can connect multiple Gmail accounts and initiate a sync. Gmail connection starts with a POST carrying the Firebase ID token; the server verifies it before creating a Google consent URL. The URL contains a random CSRF nonce, while a short-lived, HttpOnly, SameSite=Lax cookie stores the UID and nonce in an HMAC-signed payload. The callback validates the signature, expiry, cookie, and returned nonce, then consumes the cookie before saving tokens under that verified UID. On dashboard load, the client also requests a sync when the previous sync is at least 24 hours old. The server reads Gmail messages with the granted scope, sends candidate content to extraction, deduplicates detected subscriptions, and saves records under the authenticated user's Firestore path. The UI reads those records for analytics and chat context. There is no scheduled Gmail sync route.
 
+The spend outlook is derived from the user's current subscription records, not transaction history. The five prior-month chart points show today's tracked-subscription monthly run-rate as an estimate; they do not reconstruct subscriptions active in those months. The current month and six future months show an arithmetic estimate using monthly equivalents and annual renewal charges.
+
 # Trust Boundaries
 
 - **Browser:** Untrusted caller. Firebase client configuration is public; the browser presents an ID token or session token for protected server operations. Caller-supplied UIDs are not authorization evidence.

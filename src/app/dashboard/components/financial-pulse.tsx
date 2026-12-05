@@ -1,11 +1,11 @@
 'use client';
 
 /**
- * 12-Month Predictive Burn — SubZero Dashboard Chart
+ * Subscription Spend Outlook — SubZero Dashboard Chart
  *
  * Series:
- *  – Actual    : solid blue  — past 5 months + current month
- *  – Projected : dashed cyan — current month + next 6 months
+ *  – Run-rate estimate : solid blue — current tracked subscriptions shown across past/current months
+ *  – Projected : dashed cyan — current month + next 6 months, using arithmetic estimates
  *  – Optimized : solid green [TOGGLE] — projected spend if all monthly subs
  *                switch to yearly billing (20% saving model)
  *
@@ -53,8 +53,8 @@ function BurnTooltip({ active, payload, label }: {
             <p className="font-semibold text-foreground mb-1.5">{label}</p>
             {payload.map((entry) => (
                 <p key={entry.name} style={{ color: entry.color }} className="capitalize leading-5">
-                    {entry.name === 'actual'
-                        ? 'Actual'
+                    {entry.name === 'runRateEstimate'
+                        ? 'Run-rate estimate'
                         : entry.name === 'projected'
                             ? 'Projected'
                             : 'Optimized'}
@@ -83,18 +83,18 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                     <div>
                         <CardTitle className="text-lg font-semibold flex items-center gap-2">
                             <span className="inline-block h-2 w-2 rounded-full bg-primary animate-pulse" />
-                            12-Month Predictive Burn
+                            Subscription Spend Outlook
                         </CardTitle>
                         <CardDescription className="mt-0.5 text-xs">
-                            Actual spend + 6-month AI projection based on active subscriptions
+                            Current subscription run-rate and a six-month estimate. Past months repeat today’s tracked list; they are not transaction history.
                         </CardDescription>
                     </div>
 
                     <div className="flex flex-col items-end gap-2">
-                        {/* Projected annual badge */}
+                        {/* Seven monthly periods: current month plus six projected months. */}
                         {totalProjected > 0 && (
                             <div className="rounded-md bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 text-right">
-                                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Projected Annual</p>
+                                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">7-month projected total</p>
                                 <p className="text-sm font-bold text-cyan-400">₹{totalProjected.toFixed(0)}</p>
                             </div>
                         )}
@@ -145,8 +145,8 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                         <ResponsiveContainer width="100%" height="100%">
                             <ComposedChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                                 <defs>
-                                    {/* Actual — blue */}
-                                    <linearGradient id="gradActual" x1="0" y1="0" x2="0" y2="1">
+                                    {/* Current subscription run-rate estimate — blue */}
+                                    <linearGradient id="gradRunRate" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="5%" stopColor="hsl(217 91% 60%)" stopOpacity={0.35} />
                                         <stop offset="95%" stopColor="hsl(217 91% 60%)" stopOpacity={0} />
                                     </linearGradient>
@@ -180,8 +180,8 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                                     iconSize={8}
                                     wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }}
                                     formatter={(value: string) => {
-                                        if (value === 'actual') return 'Actual Spend';
-                                        if (value === 'projected') return 'Projected Spend';
+                                        if (value === 'runRateEstimate') return 'Run-rate estimate';
+                                        if (value === 'projected') return 'Estimated spend';
                                         return 'Optimized Path';
                                     }}
                                 />
@@ -199,20 +199,20 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                                     }}
                                 />
 
-                                {/* Actual spend — solid blue area */}
+                                {/* Current subscription run-rate, backfilled as an estimate — solid blue area */}
                                 <Area
                                     type="monotone"
-                                    dataKey="actual"
-                                    name="actual"
+                                    dataKey="runRateEstimate"
+                                    name="runRateEstimate"
                                     stroke="hsl(217 91% 60%)"
                                     strokeWidth={2}
-                                    fill="url(#gradActual)"
+                                    fill="url(#gradRunRate)"
                                     connectNulls
                                     dot={false}
                                     activeDot={{ r: 4, strokeWidth: 0 }}
                                 />
 
-                                {/* Projected spend — dashed cyan area */}
+                                {/* Arithmetic spend estimate — dashed cyan area */}
                                 <Area
                                     type="monotone"
                                     dataKey="projected"

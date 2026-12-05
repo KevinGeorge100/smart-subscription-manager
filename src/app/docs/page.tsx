@@ -9,11 +9,11 @@ const sections = [
     {
         title: 'Getting Started',
         icon: Zap,
-        description: 'Learn how to set up your SubZero account in seconds.',
+        description: 'Set up an account and review your first subscription candidates.',
         content: [
             'Create an account using your email.',
             'Connect your Gmail account securely via Google OAuth.',
-            'Wait for the AI to scan your receipts (usually takes < 60s).',
+            'Start a scan. The time depends on the inbox and provider response.',
             'Review and verify your detected subscriptions.',
         ],
     },
@@ -31,12 +31,12 @@ const sections = [
     {
         title: 'Security & Privacy',
         icon: Shield,
-        description: 'Your data is encrypted and secure with us.',
+        description: 'What SubZero reads, processes, and stores when you connect Gmail.',
         content: [
             'We never store your Gmail password.',
-            'Data is encrypted at rest and in transit.',
-            'We only access the metadata required for subscription tracking.',
-            'You can revoke access at any time from your Google Account settings.',
+            'SubZero searches likely receipt messages and sends candidate text to Google Gemini for extraction.',
+            'Gmail refresh tokens are encrypted before storage; extracted candidates are saved in your Firebase account records.',
+            'Disconnect Gmail in SubZero or revoke its access through your Google Account.',
         ],
     },
 ];

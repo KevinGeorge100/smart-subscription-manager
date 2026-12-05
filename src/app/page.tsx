@@ -199,7 +199,7 @@ export default function LandingPage() {
               </p>
               <div className={styles.heroActions}>
                 <Link className={styles.primaryButton} href="/register">
-                  Create a free account <ArrowUpRight size={18} aria-hidden="true" />
+                  Create an account <ArrowUpRight size={18} aria-hidden="true" />
                 </Link>
                 <a className={styles.textButton} href="#how-it-works">
                   See how it works <ArrowRight size={17} aria-hidden="true" />
@@ -304,7 +304,7 @@ export default function LandingPage() {
             <div className={styles.privacyCopy}>
               <p className={styles.sectionLabel}>PRIVACY BY DESIGN</p>
               <h2 id="privacy-title">Your inbox is personal. Access should be deliberate.</h2>
-              <p>SubZero uses Gmail read-only permission to find likely subscription receipts. It cannot send or delete your mail. Relevant receipt text is processed for extraction, and connected accounts can be removed from your dashboard.</p>
+              <p>SubZero uses read-only Gmail access to find likely receipts. Candidate message text is sent to Google Gemini to extract subscription details; personal information in a matching message may be processed too. SubZero cannot send, delete, or change your mail, and you can disconnect an account from your dashboard.</p>
               <Link href="/privacy">Read our privacy policy <ArrowUpRight size={17} aria-hidden="true" /></Link>
             </div>
             <div className={styles.privacyPoints}>
@@ -325,7 +325,7 @@ export default function LandingPage() {
             <div className={styles.faqList}>
               <details><summary>Does SubZero cancel subscriptions for me?<span aria-hidden="true">+</span></summary><p>No. SubZero helps you spot and track subscriptions. You decide what to cancel with each provider.</p></details>
               <details><summary>Can I add something it did not find?<span aria-hidden="true">+</span></summary><p>Yes. You can add or edit subscriptions manually in your dashboard.</p></details>
-              <details><summary>What happens when I connect Gmail?<span aria-hidden="true">+</span></summary><p>You authorize read-only Gmail access. SubZero scans likely receipt messages, uses Gemini to extract subscription details, and stores encrypted OAuth tokens for the connection. It cannot send or delete your email.</p></details>
+              <details><summary>What happens when I connect Gmail?<span aria-hidden="true">+</span></summary><p>You authorize read-only Gmail access. SubZero searches likely receipt messages and sends candidate text to Google Gemini to extract a service name, amount, billing cycle, category, and renewal date. Personal information in a matching message may be processed. The resulting subscription candidates are saved in your Firebase account for review; OAuth refresh tokens are encrypted before storage. SubZero cannot send, delete, or change your email.</p></details>
             </div>
           </div>
         </section>
@@ -335,7 +335,7 @@ export default function LandingPage() {
             <span className={styles.finalKicker}>READY WHEN YOU ARE</span>
             <h2 id="final-title">Ready to see the whole list?</h2>
             <p>Create an account, connect Gmail, and review what SubZero finds. Add or correct anything along the way.</p>
-            <Link className={styles.finalButton} href="/register">Create a free account <ArrowUpRight size={19} aria-hidden="true" /></Link>
+            <Link className={styles.finalButton} href="/register">Create an account <ArrowUpRight size={19} aria-hidden="true" /></Link>
             <span>Already have an account? <Link href="/login">Log in</Link></span>
           </div>
         </section>

@@ -110,13 +110,13 @@ export interface SpendingTrendPoint {
   amount: number;
 }
 
-/** One data point in the 12-Month Predictive Burn chart. */
+/** One data point in the subscription spend outlook chart. */
 export interface BurnDataPoint {
   /** Short month label, e.g. "Jan 26" */
   month: string;
-  /** Actual spend (past months + current month). Undefined for future months. */
-  actual?: number;
-  /** Projected spend (current month onward). Undefined for purely past months. */
+  /** Current tracked-subscription run-rate estimate, repeated over past/current months. */
+  runRateEstimate?: number;
+  /** Arithmetic subscription spend estimate (current month onward). */
   projected?: number;
   /** Optimized projected spend if all monthly subs switch to yearly (20% saving). */
   optimized?: number;
