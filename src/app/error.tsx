@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle } from 'lucide-react';
+import * as Sentry from '@sentry/nextjs';
 
 export default function GlobalError({
     error,
@@ -12,6 +13,7 @@ export default function GlobalError({
     reset: () => void;
 }) {
     useEffect(() => {
+        Sentry.captureException(error);
         console.error('[GlobalError]', error);
     }, [error]);
 

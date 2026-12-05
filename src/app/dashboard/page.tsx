@@ -56,6 +56,7 @@ import { Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { differenceInHours } from 'date-fns';
 import { RetryError } from '@/components/retry-error';
+import { trackEvent } from '@/lib/analytics';
 
 export default function DashboardPage() {
     const { user } = useUser();
@@ -69,6 +70,13 @@ export default function DashboardPage() {
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const router = useRouter();
+    const dashboardViewTracked = useRef(false);
+
+    useEffect(() => {
+        if (dashboardViewTracked.current) return;
+        trackEvent('dashboard_viewed', {});
+        dashboardViewTracked.current = true;
+    }, []);
 
     // Show toast feedback after Gmail OAuth redirect
     useEffect(() => {

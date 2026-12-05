@@ -25,6 +25,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from '@/hooks/use-toast';
+import { trackEvent } from '@/lib/analytics';
 
 
 const formSchema = z.object({
@@ -63,6 +64,7 @@ export default function RegisterPage() {
 
   const pendingData = useRef<{ firstName: string, lastName: string } | null>(null);
   const userCreationTriggered = useRef(false);
+  const signupEventTracked = useRef(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -87,6 +89,18 @@ export default function RegisterPage() {
     userCreationTriggered.current = true;
     initiateEmailSignUp(auth, values.email, values.password);
   }
+
+  useEffect(() => {
+    const createdAt = user?.metadata.creationTime;
+    const lastSignInAt = user?.metadata.lastSignInTime;
+    if (!isUserLoading && user && !signupEventTracked.current && createdAt && createdAt === lastSignInAt) {
+      const method = user.providerData.some((provider) => provider.providerId === 'google.com')
+        ? 'google'
+        : 'email';
+      trackEvent('user_signed_up', { method });
+      signupEventTracked.current = true;
+    }
+  }, [user, isUserLoading]);
 
   useEffect(() => {
     if (user && userCreationTriggered.current && pendingData.current && firestore) {

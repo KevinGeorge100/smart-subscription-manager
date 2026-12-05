@@ -5,6 +5,8 @@ import { getFirestoreAdmin } from '@/lib/firebase-admin';
 import { encrypt } from '@/lib/encryption';
 import { GMAIL_OAUTH_STATE_COOKIE, verifyGmailOAuthState } from '@/lib/gmail-oauth-state';
 import { logger, requestIdFor, safeError } from '@/lib/logger';
+import * as Sentry from '@sentry/nextjs';
+import { trackServerEvent } from '@/lib/analytics-server';
 
 const callbackQuerySchema = z.object({
     code: z.string().min(1).max(4096).optional(),
@@ -98,9 +100,14 @@ export async function GET(request: NextRequest) {
             });
         }
 
+        await trackServerEvent(verifiedState.uid, 'gmail_connected', {});
+
         return redirect('/dashboard?sync=connected');
     } catch (error) {
         logger.error('gmail', 'gmail_oauth_failed', requestId, { operation: 'callback', ...safeError(error) });
+        Sentry.captureException(new Error('Gmail OAuth callback failed'), {
+            tags: { component: 'gmail_oauth', reason: 'callback_failed' },
+        });
         return redirect('/dashboard?sync=error');
     }
 }

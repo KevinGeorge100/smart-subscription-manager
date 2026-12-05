@@ -9,6 +9,10 @@
  */
 
 import type { SubscriptionFormData } from '@/types';
+import { z } from 'zod';
+import * as Sentry from '@sentry/nextjs';
+import { logger, safeError } from '@/lib/logger';
+import { parseDetectedSubscriptions, type ValidatedDetectedSubscription } from './detect-subscriptions.schema';
 
 export interface DetectedSubscription extends SubscriptionFormData {
     confidence: number;
@@ -29,12 +33,15 @@ export async function detectSubscriptions(
 
     const apiKey = process.env.GOOGLE_GENAI_API_KEY || process.env.GEMINI_API_KEY;
     if (!apiKey) {
-        return { data: [], debug: 'Missing GOOGLE_GENAI_API_KEY environment var on server.' };
+        Sentry.captureException(new Error('Receipt extraction is not configured'), {
+            tags: { component: 'receipt_parser', reason: 'missing_provider_configuration' },
+        });
+        return { data: [], debug: 'Receipt extraction is not configured.' };
     }
 
     try {
         const CHUNK_SIZE = 15; // Process emails in batches to avoid payload limits
-        const allSubscriptions: DetectedSubscription[] = [];
+        const allSubscriptions: ValidatedDetectedSubscription[] = [];
 
         for (let i = 0; i < emails.length; i += CHUNK_SIZE) {
             const chunk = emails.slice(i, i + CHUNK_SIZE);
@@ -73,47 +80,69 @@ Return ONLY a valid JSON object matching exactly this schema and nothing else:
                 });
 
                 if (!response.ok) {
-                    const errorText = await response.text();
-                    debug += `HTTP ${response.status} Error: ${errorText.substring(0, 150)}... `;
+                    debug += `Gemini request failed (HTTP ${response.status}). `;
+                    Sentry.captureException(new Error('Receipt extraction provider request failed'), {
+                        tags: { component: 'receipt_parser', reason: 'provider_request_failed', status_code: String(response.status) },
+                    });
                     continue;
                 }
 
-                const data = await response.json();
-                const rawContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                const data: unknown = await response.json();
+                const responseSchema = z.object({
+                    candidates: z.array(z.object({
+                        content: z.object({
+                            parts: z.array(z.object({ text: z.string().optional() })).optional(),
+                        }).optional(),
+                    })).optional(),
+                });
+                const responseResult = responseSchema.safeParse(data);
+                const rawContent = responseResult.success
+                    ? responseResult.data.candidates?.[0]?.content?.parts?.[0]?.text
+                    : undefined;
 
-                if (rawContent) {
-                    debug += `RawContent: ${rawContent.substring(0, 60)}... `;
+                if (typeof rawContent === 'string' && rawContent.length > 0) {
                     const cleanContent = rawContent.replace(/^```json\s*/, '').replace(/\s*```$/, '').trim();
                     const parsed = JSON.parse(cleanContent);
-                    if (parsed.subscriptions && Array.isArray(parsed.subscriptions)) {
-                        allSubscriptions.push(...parsed.subscriptions);
-                        debug += `Parsed ${parsed.subscriptions.length} subs. `;
-                    } else {
-                        debug += `No subs array in JSON. `;
+                    const validated = parseDetectedSubscriptions(parsed);
+                    allSubscriptions.push(...validated.subscriptions);
+                    debug += `Validated ${validated.subscriptions.length} candidates; rejected ${validated.rejected}. `;
+                    if (validated.rejected > 0) {
+                        Sentry.captureException(new Error('Receipt extraction returned invalid candidates'), {
+                            tags: { component: 'receipt_parser', reason: 'invalid_candidates' },
+                        });
                     }
                 } else {
-                    debug += `No rawContent returned. `;
+                    debug += 'Gemini returned no candidate content. ';
+                    if (!responseResult.success) {
+                        Sentry.captureException(new Error('Receipt extraction returned an invalid response envelope'), {
+                            tags: { component: 'receipt_parser', reason: 'invalid_envelope' },
+                        });
+                    }
                 }
-            } catch (chunkError: any) {
-                debug += `Chunk error: ${chunkError.message}. `;
+            } catch (chunkError) {
+                logger.error('ai', 'receipt_extraction_failed', undefined, {
+                    operation: 'detect_subscriptions', ...safeError(chunkError),
+                });
+                Sentry.captureException(new Error('Receipt extraction response could not be parsed'), {
+                    tags: { component: 'receipt_parser', reason: 'invalid_response' },
+                });
+                debug += 'Gemini response could not be parsed. ';
             }
         }
 
-        const data = allSubscriptions
-            .filter((s) => s.confidence >= 0.6)
-            .map((s) => ({
-                name: s.name || 'Unknown',
-                amount: Number(s.amount) || 0,
-                billingCycle: s.billingCycle === 'yearly' ? 'yearly' as const : 'monthly' as const,
-                category: (s.category as any) || 'Others',
-                renewalDate: new Date(s.renewalDate || Date.now() + 30 * 24 * 60 * 60 * 1000),
-                confidence: Number(s.confidence) || 1,
-                emailSubject: s.emailSubject || '',
-                sourceEmailId: s.sourceEmailId || undefined,
-            }));
+        const data: DetectedSubscription[] = allSubscriptions.map((subscription) => ({
+            ...subscription,
+            renewalDate: new Date(`${subscription.renewalDate}T00:00:00.000Z`),
+        }));
 
         return { data, debug };
-    } catch (error: any) {
-        return { data: [], debug: `Global error: ${error.message}` };
+    } catch (error) {
+        logger.error('ai', 'receipt_extraction_failed', undefined, {
+            operation: 'detect_subscriptions', ...safeError(error),
+        });
+        Sentry.captureException(new Error('Receipt extraction failed'), {
+            tags: { component: 'receipt_parser', reason: 'flow_failed' },
+        });
+        return { data: [], debug: 'Receipt extraction failed.' };
     }
 }

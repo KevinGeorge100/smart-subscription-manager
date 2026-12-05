@@ -17,6 +17,7 @@ import { revalidatePath } from 'next/cache';
 import { verifyAuth } from '@/lib/auth';
 import { durationMs, logger, newRequestId, safeError } from '@/lib/logger';
 import { z } from 'zod';
+import { trackServerEvent } from '@/lib/analytics-server';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -304,6 +305,7 @@ export async function syncSubscriptions(
                 )
             );
             logger.info('gmail', 'gmail_sync_completed', requestId, { durationMs: durationMs(startedAt), accountsProcessed: snapshot.size, emailsScanned: 0, subscriptionsDetected: 0 });
+            await trackServerEvent(authUid, 'subscriptions_synced_gmail', { outcome: 'success' });
             return {
                 success: true,
                 added: 0,
@@ -374,6 +376,7 @@ export async function syncSubscriptions(
 
 
         logger.info('gmail', 'gmail_sync_completed', requestId, { durationMs: durationMs(startedAt), accountsProcessed: snapshot.size, emailsScanned: allEmailTexts.length, subscriptionsDetected: detected.length });
+        await trackServerEvent(authUid, 'subscriptions_synced_gmail', { outcome: 'success' });
         return {
             success: true,
             added,

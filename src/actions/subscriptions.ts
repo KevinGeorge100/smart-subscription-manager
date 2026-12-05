@@ -15,6 +15,7 @@ import { subscriptionFormSchema, SOURCES, type SubscriptionFormData, type Subscr
 import { z } from 'zod';
 import { verifyAuth } from '@/lib/auth';
 import { logger, safeError } from '@/lib/logger';
+import { trackServerEvent } from '@/lib/analytics-server';
 
 // ──────────────────────────────────────────────
 // Helpers
@@ -73,6 +74,10 @@ export async function addSubscription(
             createdAt: new Date(),
             updatedAt: new Date(),
         });
+
+        if (sourceResult.data === 'manual') {
+            await trackServerEvent(authUid, 'subscription_added_manual', {});
+        }
 
         return { success: true, id: ref.id };
     } catch (error: any) {

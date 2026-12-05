@@ -1,5 +1,9 @@
 # System Overview
 
+## Productionization Status
+
+Sprints 1–4 are implemented on the current local `main` history: verified Gmail OAuth state, notification Firestore rules and server write validation; accurate subscription run-rate and privacy/pricing copy; dashboard loading, empty and retry states; Zod validation of Gemini receipt candidates; and optional PostHog/Sentry observability. Sprint 4 has not been pushed.
+
 SubZero is a Next.js 15 App Router application hosted primarily on Vercel. Firebase Auth identifies users, Firestore stores their subscription and account records, Gmail supplies receipt candidates, and Genkit/Gemini extracts subscription details. Next.js routes and server actions handle privileged operations. A standalone Docker image provides an alternate runtime.
 
 # Components
@@ -12,6 +16,7 @@ SubZero is a Next.js 15 App Router application hosted primarily on Vercel. Fireb
 | Gmail OAuth/API | Obtain authorized read-only Gmail access and scan candidate receipts. |
 | Genkit/Gemini | Extract structured subscription fields and answer dashboard questions using selected subscription context. |
 | SMTP and Vercel Cron | Send renewal reminders and monthly pulse emails on the schedules in `vercel.json`. |
+| PostHog and Sentry | Privacy-limited product events and scrubbed client/server/edge error reporting; both are disabled when their DSN/project key is unset. |
 
 # Request/Data Flow
 
@@ -47,7 +52,11 @@ Vercel schedules `/api/cron/send-reminders` daily and `/api/cron/pulse` monthly.
 
 # Observability
 
-`/api/health` checks process liveness. `/api/ready` reports whether core Firebase Admin configuration names are present without contacting Firebase. Critical server paths emit structured JSON events with component, event, duration/count metadata, and request IDs where available. Vercel function logs or container stdout/stderr can be filtered by these fields. See the [runbook](RUNBOOK.md).
+`/api/health` checks process liveness. `/api/ready` reports whether core Firebase Admin configuration names are present without contacting Firebase. Critical server paths emit structured JSON events with component, event, duration/count metadata, and request IDs where available. Vercel function logs or container stdout/stderr can be filtered by these fields.
+
+PostHog tracks `user_signed_up`, `dashboard_viewed`, `gmail_connected`, `subscriptions_synced_gmail`, and `subscription_added_manual`. Browser capture, automatic page views, and session recording are disabled. Event properties are allow-listed; server events use a SHA-256 hash of the Firebase UID as a pseudonymous distinct ID. Email addresses, receipt contents, subscription names, and financial amounts are not sent.
+
+Sentry is initialized for client, Node server, and edge runtimes. OAuth callback and malformed receipt extraction failures are explicitly captured with generic messages and static tags. The `beforeSend` hooks remove request data, user context, breadcrumbs, extras, and raw exception messages. Set `NEXT_PUBLIC_POSTHOG_KEY` to enable PostHog, optionally set `NEXT_PUBLIC_POSTHOG_HOST`, and set `SENTRY_DSN` (server/edge) and/or `NEXT_PUBLIC_SENTRY_DSN` (client) to enable Sentry. Without those values, both integrations safely no-op. See the [runbook](RUNBOOK.md).
 
 # Security Controls
 
@@ -58,4 +67,4 @@ Firebase token verification and UID ownership checks protect privileged server o
 - The monthly pulse reads each user's subscriptions separately (an N+1 Firestore query pattern) and sends SMTP messages sequentially. Runtime grows with user count.
 - Vercel API functions have a 30-second maximum duration in `vercel.json`; larger scans or email batches can exceed it.
 - Gmail sync and AI extraction depend on third-party quotas and latency. Current health/readiness endpoints do not measure those providers.
-- Structured logs provide searchability, but there is no external APM, alerting, or metrics backend yet.
+- Structured logs, Sentry error capture, and PostHog product events are available when configured. No alert thresholds or activation/error-rate dashboards have been defined yet.

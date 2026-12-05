@@ -29,9 +29,9 @@ Status describes the current implementation; requirements without current suppor
 - [x] **Dashboard and analytics:** Show tracked-subscription totals, upcoming renewals, category/spending views, and estimated projections. Forecasts and savings scenarios must be labeled as estimates and their assumptions disclosed; they are arithmetic models, not historical transaction predictions.
 - [x] **Retention communications:** Provide configured renewal reminders and a monthly financial-pulse email through authenticated scheduled jobs. Users can manage available reminder preferences.
 - [x] **Assistant:** Answer questions using only the signed-in user's selected subscription context. Keep provider credentials server-side.
-- [ ] **Product analytics:** Instrument `user_signed_up` and `core_action_completed` with privacy-safe metadata. Define `core_action_completed` as the first successful manual save or a Gmail scan that saves at least one candidate. Do not send email addresses, receipt contents, service names, or financial amounts to product analytics. No shared `trackEvent` implementation is currently present.
+- [x] **Product analytics:** PostHog tracks `user_signed_up`, `dashboard_viewed`, `gmail_connected`, `subscriptions_synced_gmail`, and `subscription_added_manual`. Browser autocapture and session recording are disabled; server identities are pseudonymous hashes. Events exclude email addresses, receipt contents, service names, raw user IDs, and financial amounts. `core_action_completed` and `item_exported` are not currently emitted.
 - [ ] **Export analytics:** If a user export capability is approved and built later, emit `item_exported`; no export feature is currently in scope or present.
-- [ ] **Input and interaction quality:** Validate server-bound inputs, and provide clear loading, empty, success, and recoverable error states on data-driven screens. Ensure key journeys work on mobile. Audit and close any gaps before expanding scope.
+- [x] **Input and interaction quality:** Server write actions and Gmail receipt extraction validate data with Zod. Dashboard data views and Gmail sync provide loading, empty, success, and recoverable error feedback. Continue to review mobile journeys as part of release QA.
 
 ### Data ownership
 
