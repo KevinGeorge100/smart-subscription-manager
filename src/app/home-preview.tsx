@@ -1,14 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CreditCard } from 'lucide-react';
+import { ArrowUpRight, CreditCard } from 'lucide-react';
 import { SubZeroLogo } from '@/components/ui/logo';
 import styles from './home.module.css';
 
 const sampleSubscriptions = [
-  { id: 'streaming', initial: 'S', name: 'Streaming plan', category: 'Entertainment', monthlyAmount: 649, renewalInDays: 15, tone: 'violet' },
-  { id: 'storage', initial: 'C', name: 'Cloud storage', category: 'Utilities', monthlyAmount: 1499, renewalInDays: 6, tone: 'blue' },
-  { id: 'music', initial: 'M', name: 'Music plan', category: 'Entertainment', monthlyAmount: 199, renewalInDays: 22, tone: 'peach' },
+  { id: 'streaming', initial: 'S', name: 'Streaming plan', category: 'Entertainment', monthlyAmount: 649, renewalInDays: 15 },
+  { id: 'storage', initial: 'C', name: 'Cloud storage', category: 'Utilities', monthlyAmount: 1499, renewalInDays: 6 },
+  { id: 'music', initial: 'M', name: 'Music plan', category: 'Entertainment', monthlyAmount: 199, renewalInDays: 22 },
 ] as const;
 
 const inr = new Intl.NumberFormat('en-IN', {
@@ -38,96 +38,75 @@ export function DashboardPreview() {
   }
 
   return (
-    <div className={styles.previewStage}>
-      <div className={styles.previewCaption}>
-        <span className={styles.previewCaptionLine} />
-        A peek inside SubZero
-        <span className={styles.previewCaptionLine} />
-      </div>
-
-      <div className={styles.dashboard} role="region" aria-label="Interactive illustrative subscription dashboard">
-        <div className={styles.dashboardTopbar}>
-          <div className={styles.dashboardIdentity}>
-            <SubZeroLogo className={styles.dashboardLogo} />
-            <span>SubZero</span>
-            <span className={styles.dashboardSlash}>/</span>
-            <span className={styles.dashboardPageName}>Overview</span>
+    <div className={styles.previewColumn}>
+      <div className={styles.previewEyebrow}><span /> A CLEARER MONTH, AT A GLANCE</div>
+      <div className={styles.previewCard} role="region" aria-label="Interactive illustrative SubZero dashboard preview">
+        <div className={styles.previewTopbar}>
+          <div className={styles.previewIdentity}>
+            <SubZeroLogo className={styles.previewLogo} />
+            <span>SubZero</span><span className={styles.previewSlash}>/</span><span className={styles.previewOverview}>Overview</span>
           </div>
-          <span className={styles.sampleBadge}>Sample data · Illustrative preview</span>
+          <span className={styles.sampleBadge}>SAMPLE DATA · ILLUSTRATIVE</span>
         </div>
 
-        <div className={styles.dashboardBody}>
-          <aside className={styles.dashboardSidebar} aria-hidden="true">
-            <div className={styles.sidebarActive}><span className={styles.sidebarSquare} /> Overview</div>
-            <div><span className={styles.sidebarLines} /> Subscriptions</div>
-            <div><span className={styles.sidebarCircle} /> Analytics</div>
-            <div className={styles.sidebarBottom}>A clearer picture of your money.</div>
-          </aside>
-
-          <div className={styles.dashboardContent}>
-            <div className={styles.dashboardHeading}>
-              <div>
-                <p className={styles.dashboardEyebrow}>YOUR OVERVIEW</p>
-                <h2>Recurring, made visible.</h2>
-              </div>
-              <span className={styles.dashboardPeriod}>This month</span>
-            </div>
-
-            <div className={styles.dashboardMetrics}>
-              <div className={styles.spendCard} aria-live="polite" aria-atomic="true">
-                <p>Monthly recurring</p>
-                <div className={`${styles.spendAmount} tabular-nums`}>
-                  {inr.format(monthlyTotal)} <span>/ month</span>
-                </div>
-                <div className={styles.spendCardBottom}>
-                  <span className={styles.spendDot} /> Across {includedIds.length} sample {includedIds.length === 1 ? 'subscription' : 'subscriptions'}
-                </div>
-              </div>
-              <div className={styles.nextCard}>
-                <div className={styles.nextIcon}><CreditCard size={17} aria-hidden="true" /></div>
-                <div>
-                  <p>Next renewal</p>
-                  <strong>{nextRenewal?.name ?? 'No sample selected'}</strong>
-                  <span>{nextRenewal ? `Coming up in ${nextRenewal.renewalInDays} days` : 'Choose a sample subscription below'}</span>
-                </div>
-              </div>
-              <div className={styles.annualizedCard} aria-live="polite" aria-atomic="true">
-                <span>Annualized run-rate <small>Monthly total × 12</small></span>
-                <strong className="tabular-nums">{inr.format(monthlyTotal * 12)}</strong>
-              </div>
-            </div>
-
-            <div className={styles.previewList}>
-              <div className={styles.previewListHeading}>
-                <strong>Your subscriptions</strong>
-                <span>Toggle to update totals</span>
-              </div>
-              {sampleSubscriptions.map((subscription) => {
-                const included = includedIds.includes(subscription.id);
-                return (
-                  <button
-                    className={`${styles.previewRow} ${included ? '' : styles.previewRowExcluded}`}
-                    key={subscription.id}
-                    type="button"
-                    aria-pressed={included}
-                    aria-label={`${included ? 'Remove' : 'Include'} ${subscription.name} in sample totals`}
-                    onClick={() => toggleSubscription(subscription.id)}
-                  >
-                    <span className={styles.previewService}>
-                      <span className={`${styles.serviceAvatar} ${styles[subscription.tone]}`} aria-hidden="true">{subscription.initial}</span>
-                      <span><strong>{subscription.name}</strong><small>{subscription.category}</small></span>
-                    </span>
-                    <span className={`${styles.previewAmount} tabular-nums`}>
-                      {inr.format(subscription.monthlyAmount)} <span aria-hidden="true">{included ? '✓' : '+'}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+        <div className={styles.previewContent}>
+          <div className={styles.previewHeading}>
+            <div><small>YOUR SUBSCRIPTIONS</small><h2>Recurring, made visible.</h2></div>
+            <span className={styles.previewPeriod}>INR</span>
           </div>
+
+          <div className={styles.previewTotals}>
+            <article className={styles.previewTotalCard} aria-live="polite" aria-atomic="true">
+              <span>MONTHLY RUN-RATE</span>
+              <strong className="tabular-nums">{inr.format(monthlyTotal)}</strong>
+              <small>{includedIds.length} sample {includedIds.length === 1 ? 'subscription' : 'subscriptions'} selected</small>
+            </article>
+            <article className={styles.previewTotalCard} aria-live="polite" aria-atomic="true">
+              <span>12-MONTH RUN-RATE ESTIMATE</span>
+              <strong className="tabular-nums">{inr.format(monthlyTotal * 12)}</strong>
+              <small>Monthly total × 12</small>
+            </article>
+          </div>
+
+          <div className={styles.previewRenewal}>
+            <span className={styles.previewRenewalIcon}><CreditCard size={16} aria-hidden="true" /></span>
+            <span className={styles.previewRenewalCopy}>
+              <small>NEXT RENEWAL</small>
+              <strong>{nextRenewal?.name ?? 'No sample selected'}</strong>
+            </span>
+            <span className={styles.previewRenewalDate}>{nextRenewal ? `${nextRenewal.renewalInDays} DAYS` : '—'}</span>
+          </div>
+
+          <div className={styles.previewListHeading}>
+            <strong>Sample subscriptions</strong><span>Tap a row to include or remove</span>
+          </div>
+          <div className={styles.previewRows}>
+            {sampleSubscriptions.map((subscription) => {
+              const included = includedIds.includes(subscription.id);
+              return (
+                <button
+                  className={`${styles.previewRow} ${included ? '' : styles.previewRowExcluded}`}
+                  key={subscription.id}
+                  type="button"
+                  aria-pressed={included}
+                  aria-label={`${included ? 'Remove' : 'Include'} ${subscription.name} in sample totals`}
+                  onClick={() => toggleSubscription(subscription.id)}
+                >
+                  <span className={styles.previewService}>
+                    <span className={styles.serviceAvatar} aria-hidden="true">{subscription.initial}</span>
+                    <span><strong>{subscription.name}</strong><small>{subscription.category}</small></span>
+                  </span>
+                  <span className={`${styles.previewAmount} tabular-nums`}>
+                    {inr.format(subscription.monthlyAmount)}<span className={styles.previewToggleMark} aria-hidden="true">{included ? '✓' : '+'}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className={styles.previewDisclaimer}>Illustrative figures only. Estimates are not actual transaction history.</p>
         </div>
+        <a className={styles.previewOpenLink} href="/register">See your own list <ArrowUpRight size={14} aria-hidden="true" /></a>
       </div>
-      <p className={styles.previewDisclosure}>Sample figures and services. Toggle subscriptions to explore the totals.</p>
     </div>
   );
 }
