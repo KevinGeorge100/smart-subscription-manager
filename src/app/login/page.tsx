@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { SubZeroLogo } from '@/components/ui/logo';
+import { AuthShell } from '@/components/auth/auth-shell';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -94,25 +93,13 @@ export default function LoginPage() {
   }, [user, isUserLoading, router]);
 
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted p-4">
-      <div className="mb-8 flex items-center space-x-2">
-        <SubZeroLogo className="h-8 w-8" />
-        <span className="text-2xl font-bold tracking-tight">SubZero</span>
-      </div>
-      <Card className="mx-auto w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <AuthShell title="Welcome back." description="Sign in to review your recurring subscriptions and upcoming renewals.">
           {/* Google Sign-In */}
           <Button
             id="google-signin-btn"
             type="button"
             variant="outline"
-            className="w-full mb-4"
+            className="mb-4 min-h-12 w-full border-[#363636] bg-[#101010] text-[#F5F5F0] hover:bg-[#1C1C1C] hover:text-[#F5F5F0]"
             onClick={handleGoogleSignIn}
           >
             <GoogleIcon />
@@ -135,7 +122,7 @@ export default function LoginPage() {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="m@example.com" {...field} />
+              <Input autoComplete="email" placeholder="m@example.com" className="min-h-12 border-[#363636] bg-[#101010] text-[#F5F5F0] placeholder:text-[#77777A]" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -153,25 +140,23 @@ export default function LoginPage() {
                       </Link>
                     </div>
                     <FormControl>
-                      <Input type="password" required {...field} />
+                      <Input type="password" autoComplete="current-password" required className="min-h-12 border-[#363636] bg-[#101010] text-[#F5F5F0] placeholder:text-[#77777A]" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              <Button type="submit" className="min-h-12 w-full bg-[#F5F5F0] font-bold text-[#0D0D0D] hover:bg-[#E6E6DE]" disabled={form.formState.isSubmitting}>
                 Login
               </Button>
             </form>
           </Form>
-          <div className="mt-4 text-center text-sm">
+          <div className="mt-4 flex min-h-12 items-center justify-center text-center text-sm text-[#A7A7A1]">
             Don&apos;t have an account?{' '}
-            <Link href="/register" className="underline">
+            <Link href="/register" className="rounded-sm text-[#F5F5F0] underline decoration-[#666] underline-offset-4 hover:decoration-[#1EE3A8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1EE3A8]">
               Sign up
             </Link>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+    </AuthShell>
   );
 }

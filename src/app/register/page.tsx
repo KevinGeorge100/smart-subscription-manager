@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { SubZeroLogo } from '@/components/ui/logo';
+import { AuthShell } from '@/components/auth/auth-shell';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
@@ -132,25 +131,13 @@ export default function RegisterPage() {
   }, [user, isUserLoading, router]);
 
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-muted p-4">
-      <div className="mb-8 flex items-center space-x-2">
-        <SubZeroLogo className="h-8 w-8" />
-        <span className="text-2xl font-bold tracking-tight">SubZero</span>
-      </div>
-      <Card className="mx-auto w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-xl">Sign Up</CardTitle>
-          <CardDescription>
-            Enter your information to create an account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <AuthShell title="Create your account." description="Start with a clear view of the subscriptions you choose to track.">
           {/* Google Sign-In */}
           <Button
             id="google-signup-btn"
             type="button"
             variant="outline"
-            className="w-full mb-4"
+            className="mb-4 min-h-12 w-full border-[#363636] bg-[#101010] text-[#F5F5F0] hover:bg-[#1C1C1C] hover:text-[#F5F5F0]"
             onClick={handleGoogleSignIn}
           >
             <GoogleIcon />
@@ -159,7 +146,7 @@ export default function RegisterPage() {
 
           <div className="relative mb-4">
             <Separator />
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#141414] px-2 text-xs text-[#8E8E93]">
               or
             </span>
           </div>
@@ -174,7 +161,7 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel>First name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Max" required {...field} />
+                        <Input autoComplete="given-name" placeholder="Max" required className="min-h-12 border-[#363636] bg-[#101010] text-[#F5F5F0] placeholder:text-[#77777A]" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -187,7 +174,7 @@ export default function RegisterPage() {
                     <FormItem>
                       <FormLabel>Last name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Robinson" required {...field} />
+                        <Input autoComplete="family-name" placeholder="Robinson" required className="min-h-12 border-[#363636] bg-[#101010] text-[#F5F5F0] placeholder:text-[#77777A]" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -203,8 +190,10 @@ export default function RegisterPage() {
                     <FormControl>
                       <Input
                         type="email"
+                        autoComplete="email"
                         placeholder="m@example.com"
                         required
+                        className="min-h-12 border-[#363636] bg-[#101010] text-[#F5F5F0] placeholder:text-[#77777A]"
                         {...field}
                       />
                     </FormControl>
@@ -219,25 +208,23 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input id="password" type="password" {...field} />
+                      <Input id="password" type="password" autoComplete="new-password" className="min-h-12 border-[#363636] bg-[#101010] text-[#F5F5F0] placeholder:text-[#77777A]" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              <Button type="submit" className="min-h-12 w-full bg-[#F5F5F0] font-bold text-[#0D0D0D] hover:bg-[#E6E6DE]" disabled={form.formState.isSubmitting}>
                 Create an account
               </Button>
             </form>
           </Form>
-          <div className="mt-4 text-center text-sm">
+          <div className="mt-4 flex min-h-12 items-center justify-center text-center text-sm text-[#A7A7A1]">
             Already have an account?{' '}
-            <Link href="/login" className="underline">
+            <Link href="/login" className="rounded-sm text-[#F5F5F0] underline decoration-[#666] underline-offset-4 hover:decoration-[#1EE3A8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1EE3A8]">
               Sign in
             </Link>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+    </AuthShell>
   );
 }
