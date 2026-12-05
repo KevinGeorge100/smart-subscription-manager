@@ -348,3 +348,171 @@
 @media (prefers-reduced-motion: reduce) {
   .page *, .page *::before, .page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* ─── Public homepage: Obsidian & Bone ─── */
+.page {
+  --canvas: #0D0D0D;
+  --surface: #141414;
+  --elevated: #1C1C1C;
+  --hairline: #262626;
+  --bone: #F5F5F0;
+  --muted-copy: #A6A69E;
+  --mint: #1EE3A8;
+  color-scheme: dark;
+  background: var(--canvas);
+  color: var(--bone);
+}
+
+.page a:focus-visible,
+.page summary:focus-visible,
+.previewRow:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 4px;
+}
+
+.skipLink { background: var(--bone); color: var(--canvas); }
+.header { border-bottom-color: var(--hairline); background: rgba(13, 13, 13, .92); }
+.brand { color: var(--bone); }
+.brandMark, .dashboardLogo { filter: hue-rotate(-70deg) saturate(.9); }
+.navLinks a, .loginLink { color: var(--muted-copy); }
+.navLinks a:hover, .loginLink:hover, .textButton:hover, .footerLinks a:hover { color: var(--mint); }
+.navCta, .primaryButton, .finalButton {
+  background: var(--bone);
+  color: var(--canvas);
+  box-shadow: none;
+  font-weight: 750;
+}
+.navCta:hover, .primaryButton:hover, .finalButton:hover {
+  background: #E6E6DE;
+  color: var(--canvas);
+  box-shadow: none;
+}
+
+.hero, .howSection, .featuresSection, .faqSection, .footer { background: var(--canvas); }
+.hero::before {
+  opacity: .28;
+  background: radial-gradient(circle at 77% 28%, rgba(30, 227, 168, .13), transparent 35%),
+    radial-gradient(circle at 12% 91%, rgba(245, 245, 240, .035), transparent 31%);
+}
+.eyebrow, .sectionLabel { color: var(--mint); }
+.eyebrowDot { background: var(--mint); box-shadow: 0 0 0 5px rgba(30, 227, 168, .12); }
+.hero h1, .sectionIntro h2, .featureIntro h2, .privacyCopy h2, .faqIntro h2, .finalInner h2,
+.step h3, .featureCopy h3, .dashboardHeading h2 { color: var(--bone); letter-spacing: -.04em; }
+.hero h1 em { color: var(--mint); letter-spacing: -.04em; }
+.heroDescription, .sectionIntro > p:last-child, .featureIntro > p, .faqIntro > p:last-child,
+.step p, .featureCopy p, .privacyCopy > p:not(.sectionLabel), .privacyPoints p,
+.faqList details p, .finalInner > p { color: var(--muted-copy); }
+.textButton { color: var(--bone); }
+.heroNote, .previewDisclosure { color: var(--muted-copy); }
+.heroNote svg, .valueStripInner svg { color: var(--mint); }
+
+.previewStage::before {
+  border-color: var(--hairline);
+  background: rgba(20, 20, 20, .58);
+}
+.previewCaption { color: var(--muted-copy); }
+.previewCaptionLine { background: var(--hairline); }
+.dashboard, .spendCard, .nextCard, .annualizedCard, .featureLarge, .featureSmall,
+.featureWide, .chartPreview, .renewalPreview, .chatPreview, .privacyPoints > div {
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.dashboard { border-radius: 15px; }
+.dashboardTopbar, .dashboardSidebar, .sidebarBottom { border-color: var(--hairline); }
+.dashboardIdentity, .dashboardHeading h2, .previewListHeading strong,
+.previewService strong, .previewAmount, .nextCard strong, .annualizedCard strong { color: var(--bone); }
+.dashboardSlash, .dashboardPageName, .dashboardSidebar, .dashboardPeriod,
+.dashboardEyebrow, .spendCard > p, .nextCard p, .nextCard span,
+.spendAmount span, .spendCardBottom, .previewListHeading span,
+.previewService small, .sidebarBottom, .sampleBadge { color: var(--muted-copy); }
+.sampleBadge { max-width: 62%; border-color: var(--hairline); }
+.sidebarActive { border-radius: 5px; background: var(--elevated); color: var(--mint); }
+.spendCard, .nextCard { background: var(--elevated); border-radius: 9px; }
+.spendAmount { color: var(--bone); font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.spendDot { background: var(--mint); }
+.nextIcon, .serviceAvatar { background: rgba(30, 227, 168, .1); color: var(--mint); }
+.annualizedCard {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 15px;
+  border-radius: 9px;
+  color: var(--muted-copy);
+  font-size: 10px;
+}
+.annualizedCard > span { display: flex; flex-direction: column; gap: 4px; }
+.annualizedCard small { color: var(--muted-copy); font-size: 9px; }
+.annualizedCard strong { font-size: 17px; }
+.previewRow {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--bone);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: background .18s ease, opacity .18s ease;
+}
+.previewRow:hover { background: var(--elevated); }
+.previewRowExcluded { opacity: .48; }
+.previewAmount > span { margin-left: 7px; color: var(--mint); }
+.serviceAvatar.violet, .serviceAvatar.blue, .serviceAvatar.peach { background: rgba(30, 227, 168, .1); color: var(--mint); }
+.previewDisclosure { text-align: right; }
+
+.valueStrip { border-color: var(--hairline); background: var(--surface); }
+.valueStripInner span { color: var(--muted-copy); }
+.sectionIntro h2, .featureIntro h2, .privacyCopy h2, .faqIntro h2, .finalInner h2 { letter-spacing: -.04em; }
+.step { border-top-color: var(--hairline); }
+.stepTop { color: var(--muted-copy); }
+.stepIcon, .privacyPoints > div > span {
+  border-color: rgba(30, 227, 168, .24);
+  background: rgba(30, 227, 168, .08);
+  color: var(--mint);
+}
+.featureLarge, .featureSmall, .featureWide { border-radius: 13px; }
+.featureSmall { border-color: var(--hairline); background: var(--surface); }
+.featureIndex { color: var(--mint); }
+.chartPreview, .renewalPreview, .chatPreview { border-radius: 10px; }
+.chartPreview { color: var(--bone); }
+.chartHeader, .chatAnswer { color: var(--bone); }
+.chartHeader span:last-child, .chartMonths, .chatDisclosure { color: var(--muted-copy); }
+.chartBars { border-bottom-color: var(--hairline); }
+.chartColumn div { background: #1E7E65; }
+.chartColumn:last-child div { background: var(--mint); }
+.renewalPreview span, .renewalPreview p, .renewalPreview > svg { color: var(--muted-copy); }
+.renewalIcon, .chatSparkle { background: rgba(30, 227, 168, .12); color: var(--mint); }
+.renewalPreview strong { color: var(--bone); }
+.chatQuestion { background: var(--elevated); color: var(--bone); }
+
+.privacySection { background: var(--canvas); color: var(--bone); }
+.privacyCopy .sectionLabel { color: var(--mint); }
+.privacyCopy > a { color: var(--mint); border-bottom-color: rgba(30, 227, 168, .45); }
+.privacyCopy > a:hover { color: var(--bone); }
+.privacyPoints { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.privacyPoints > div {
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 11px;
+}
+.privacyPoints > div:first-child { grid-column: 1 / -1; }
+.privacyPoints h3 { color: var(--bone); letter-spacing: -.02em; }
+.faqList, .faqList details { border-color: var(--hairline); }
+.faqList summary { color: var(--bone); }
+.faqList summary span { color: var(--mint); }
+.finalCta { border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--surface); }
+.finalKicker { color: var(--mint); }
+.finalInner > span:last-child { color: var(--muted-copy); }
+.finalInner > span:last-child a { color: var(--bone); }
+.footerInner > div > p, .copyright { color: var(--muted-copy); }
+.footerLinks a { color: var(--muted-copy); }
+
+@media (max-width: 820px) {
+  .privacyPoints { grid-template-columns: 1fr; }
+  .privacyPoints > div:first-child { grid-column: auto; }
+}

@@ -6,7 +6,6 @@ import {
   Check,
   ChevronRight,
   CircleHelp,
-  CreditCard,
   Inbox,
   LockKeyhole,
   MailCheck,
@@ -14,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { SubZeroLogo } from '@/components/ui/logo';
+import { DashboardPreview } from './home-preview';
 import styles from './home.module.css';
 
 const pageDescription = 'Find subscriptions in Gmail receipts, see your recurring spend and upcoming renewals, and decide what to keep.';
@@ -31,12 +31,6 @@ export const metadata: Metadata = {
     description: pageDescription,
   },
 };
-
-const sampleSubscriptions = [
-  { initial: 'S', name: 'Streaming plan', category: 'Entertainment', amount: '₹649', tone: 'violet' },
-  { initial: 'C', name: 'Cloud storage', category: 'Utilities', amount: '₹1,499', tone: 'blue' },
-  { initial: 'M', name: 'Music plan', category: 'Entertainment', amount: '₹199', tone: 'peach' },
-] as const;
 
 function HomepageHeader() {
   return (
@@ -62,84 +56,6 @@ function HomepageHeader() {
         </div>
       </div>
     </header>
-  );
-}
-
-function DashboardPreview() {
-  return (
-    <div className={styles.previewStage}>
-      <div className={styles.previewCaption}>
-        <span className={styles.previewCaptionLine} />
-        A peek inside SubZero
-        <span className={styles.previewCaptionLine} />
-      </div>
-
-      <div className={styles.dashboard} aria-label="Illustrative subscription dashboard with sample data">
-        <div className={styles.dashboardTopbar}>
-          <div className={styles.dashboardIdentity}>
-            <SubZeroLogo className={styles.dashboardLogo} />
-            <span>SubZero</span>
-            <span className={styles.dashboardSlash}>/</span>
-            <span className={styles.dashboardPageName}>Overview</span>
-          </div>
-          <span className={styles.sampleBadge}>Sample data</span>
-        </div>
-
-        <div className={styles.dashboardBody}>
-          <aside className={styles.dashboardSidebar} aria-hidden="true">
-            <div className={styles.sidebarActive}><span className={styles.sidebarSquare} /> Overview</div>
-            <div><span className={styles.sidebarLines} /> Subscriptions</div>
-            <div><span className={styles.sidebarCircle} /> Analytics</div>
-            <div className={styles.sidebarBottom}>A clearer picture of your money.</div>
-          </aside>
-
-          <div className={styles.dashboardContent}>
-            <div className={styles.dashboardHeading}>
-              <div>
-                <p className={styles.dashboardEyebrow}>YOUR OVERVIEW</p>
-                <h2>Recurring, made visible.</h2>
-              </div>
-              <span className={styles.dashboardPeriod}>This month</span>
-            </div>
-
-            <div className={styles.dashboardMetrics}>
-              <div className={styles.spendCard}>
-                <p>Monthly recurring</p>
-                <div className={styles.spendAmount}>₹2,347 <span>/ month</span></div>
-                <div className={styles.spendCardBottom}>
-                  <span className={styles.spendDot} /> Across 3 subscriptions
-                </div>
-              </div>
-              <div className={styles.nextCard}>
-                <div className={styles.nextIcon}><CreditCard size={17} aria-hidden="true" /></div>
-                <div>
-                  <p>Next renewal</p>
-                  <strong>Cloud storage</strong>
-                  <span>Coming up in 6 days</span>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.previewList}>
-              <div className={styles.previewListHeading}>
-                <strong>Your subscriptions</strong>
-                <span>Monthly equivalent</span>
-              </div>
-              {sampleSubscriptions.map((subscription) => (
-                <div className={styles.previewRow} key={subscription.name}>
-                  <div className={styles.previewService}>
-                    <span className={`${styles.serviceAvatar} ${styles[subscription.tone]}`}>{subscription.initial}</span>
-                    <span><strong>{subscription.name}</strong><small>{subscription.category}</small></span>
-                  </div>
-                  <span className={styles.previewAmount}>{subscription.amount}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-      <p className={styles.previewDisclosure}>Illustrative preview. Figures and services are examples.</p>
-    </div>
   );
 }
 
@@ -193,9 +109,9 @@ export default function LandingPage() {
           <div className={styles.heroInner}>
             <div className={styles.heroCopy}>
               <p className={styles.eyebrow}><span className={styles.eyebrowDot} /> YOUR MONEY, IN FOCUS</p>
-              <h1 id="hero-title">Know what keeps <em>charging you.</em></h1>
+              <h1 id="hero-title">See every recurring charge. <em>Before it renews.</em></h1>
               <p className={styles.heroDescription}>
-                SubZero finds subscriptions in Gmail receipts and puts your recurring costs and next renewals in one place. Review and correct the results in your dashboard.
+                Find likely subscriptions in Gmail receipts. See recurring costs and upcoming renewals, then review every match before it becomes part of your list.
               </p>
               <div className={styles.heroActions}>
                 <Link className={styles.primaryButton} href="/register">
@@ -222,19 +138,19 @@ export default function LandingPage() {
         <section id="how-it-works" className={styles.howSection} aria-labelledby="how-title">
           <div className={styles.sectionContainer}>
             <div className={styles.sectionIntro}>
-              <p className={styles.sectionLabel}>HOW IT WORKS</p>
-              <h2 id="how-title">Turn receipts into a working list.</h2>
-              <p>Start with the inbox you already use. SubZero helps sort out which charges keep coming back.</p>
+              <p className={styles.sectionLabel}>THREE CLEAR STEPS</p>
+              <h2 id="how-title">From receipt to a list you control.</h2>
+              <p>Connect an inbox, review likely matches, and keep track of costs and renewal dates.</p>
             </div>
             <ol className={styles.steps}>
-              <Step number="01" icon={<Inbox size={24} strokeWidth={1.7} aria-hidden="true" />} title="Connect your Gmail">
-                Sign in, then give SubZero read-only access. Add more than one account if your receipts are spread around.
+              <Step number="01" icon={<Inbox size={24} strokeWidth={1.7} aria-hidden="true" />} title="Connect Gmail">
+                Grant read-only Gmail access. Connect more than one account if your receipts are spread across inboxes.
               </Step>
-              <Step number="02" icon={<Sparkles size={24} strokeWidth={1.7} aria-hidden="true" />} title="Review what it finds">
-                SubZero scans likely receipts. Gemini extracts subscription details and adds likely matches to your dashboard for you to review or correct.
+              <Step number="02" icon={<MailCheck size={24} strokeWidth={1.7} aria-hidden="true" />} title="Review receipt matches">
+                Candidate receipt text is parsed via Gemini into possible subscription details. Edit, confirm, or dismiss each match.
               </Step>
-              <Step number="03" icon={<MailCheck size={24} strokeWidth={1.7} aria-hidden="true" />} title="Stay a step ahead">
-                See the recurring total, watch upcoming renewals, and choose which reminders you want to receive.
+              <Step number="03" icon={<ShieldCheck size={24} strokeWidth={1.7} aria-hidden="true" />} title="Track costs and renewals">
+                See the recurring total, check what renews next, and choose which reminders you want to receive.
               </Step>
             </ol>
           </div>
@@ -247,7 +163,7 @@ export default function LandingPage() {
                 <p className={styles.sectionLabel}>THE USEFUL PART</p>
                 <h2 id="features-title">See the charges behind the total.</h2>
               </div>
-              <p>Check costs, spot the next renewal, or ask a question about what you are paying for.</p>
+              <p>See recurring costs, spot the next renewal, or ask about the subscriptions you track.</p>
             </div>
 
             <div className={styles.featureGrid}>
@@ -286,7 +202,7 @@ export default function LandingPage() {
               <article className={styles.featureWide}>
                 <div className={styles.featureCopy}>
                   <span className={styles.featureIndex}>03 / INSIGHT</span>
-                  <h3>Ask about your own subscriptions.</h3>
+                  <h3>Get answers grounded in your list.</h3>
                   <p>Ask SubZero about your tracked subscriptions and get an answer grounded in your own dashboard data.</p>
                 </div>
                 <div className={styles.chatPreview} aria-label="Illustrative Ask SubZero conversation using sample data">
@@ -304,13 +220,13 @@ export default function LandingPage() {
             <div className={styles.privacyCopy}>
               <p className={styles.sectionLabel}>PRIVACY BY DESIGN</p>
               <h2 id="privacy-title">Your inbox is personal. Access should be deliberate.</h2>
-              <p>SubZero uses read-only Gmail access to find likely receipts. Candidate message text is sent to Google Gemini to extract subscription details; personal information in a matching message may be processed too. SubZero cannot send, delete, or change your mail, and you can disconnect an account from your dashboard.</p>
+              <p>SubZero uses the read-only Gmail OAuth scope to find likely receipts. Candidate receipt text is parsed via Gemini to extract subscription details; personal information in a matching message may be processed. Refresh tokens are encrypted with AES-256-GCM before storage. SubZero cannot send, delete, or change your mail, and you can disconnect an account from your dashboard.</p>
               <Link href="/privacy">Read our privacy policy <ArrowUpRight size={17} aria-hidden="true" /></Link>
             </div>
             <div className={styles.privacyPoints}>
-              <div><span><ShieldCheck size={22} aria-hidden="true" /></span><div><h3>Read-only Gmail scope</h3><p>Scanning without permission to change your messages.</p></div></div>
-              <div><span><LockKeyhole size={22} aria-hidden="true" /></span><div><h3>Encrypted connected tokens</h3><p>OAuth tokens are encrypted before they are stored.</p></div></div>
-              <div><span><CircleHelp size={22} aria-hidden="true" /></span><div><h3>Clear choices</h3><p>Review detected records and disconnect a Gmail account when you want to.</p></div></div>
+              <div><span><ShieldCheck size={22} aria-hidden="true" /></span><div><h3>Read-only Gmail OAuth scope</h3><p>SubZero can scan messages, but cannot send, delete, or change your mail.</p></div></div>
+              <div><span><LockKeyhole size={22} aria-hidden="true" /></span><div><h3>AES-256-GCM encrypted refresh tokens</h3><p>Connected Gmail refresh tokens are encrypted before they are stored.</p></div></div>
+              <div><span><CircleHelp size={22} aria-hidden="true" /></span><div><h3>Candidate receipt text parsed via Gemini</h3><p>Only likely receipt candidates are sent for structured extraction. Review and correct every result.</p></div></div>
             </div>
           </div>
         </section>
@@ -325,7 +241,7 @@ export default function LandingPage() {
             <div className={styles.faqList}>
               <details><summary>Does SubZero cancel subscriptions for me?<span aria-hidden="true">+</span></summary><p>No. SubZero helps you spot and track subscriptions. You decide what to cancel with each provider.</p></details>
               <details><summary>Can I add something it did not find?<span aria-hidden="true">+</span></summary><p>Yes. You can add or edit subscriptions manually in your dashboard.</p></details>
-              <details><summary>What happens when I connect Gmail?<span aria-hidden="true">+</span></summary><p>You authorize read-only Gmail access. SubZero searches likely receipt messages and sends candidate text to Google Gemini to extract a service name, amount, billing cycle, category, and renewal date. Personal information in a matching message may be processed. The resulting subscription candidates are saved in your Firebase account for review; OAuth refresh tokens are encrypted before storage. SubZero cannot send, delete, or change your email.</p></details>
+              <details><summary>What happens when I connect Gmail?<span aria-hidden="true">+</span></summary><p>You authorize the read-only Gmail OAuth scope. SubZero searches likely receipt messages and sends candidate receipt text to Google Gemini to extract a service name, amount, billing cycle, category, and renewal date. Personal information in a matching message may be processed. Subscription candidates are saved in your Firebase account for review; OAuth refresh tokens are encrypted with AES-256-GCM before storage. SubZero cannot send, delete, or change your email.</p></details>
             </div>
           </div>
         </section>
