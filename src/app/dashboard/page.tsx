@@ -195,7 +195,8 @@ export default function DashboardPage() {
     };
 
     const onFormSubmit = async (data: SubscriptionFormData) => {
-        await handleAdd(data, editingSubscription);
+        const saved = await handleAdd(data, editingSubscription);
+        if (!saved) return;
         setModalOpen(false);
         setEditingSubscription(null);
     };

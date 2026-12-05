@@ -2,10 +2,11 @@
 
 import { useMemo, useState, useCallback } from 'react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, collection, deleteDoc, setDoc, updateDoc, Timestamp } from 'firebase/firestore';
+import { collection } from 'firebase/firestore';
 import type { Subscription, SubscriptionFormData } from '@/types';
 import { toINR } from '@/lib/finance-utils';
 import { useToast } from '@/hooks/use-toast';
+import { addSubscription, deleteSubscription, updateSubscription, verifySubscription } from '@/actions/subscriptions';
 
 export function useSubscriptions() {
     const { user } = useUser();
@@ -69,55 +70,39 @@ export function useSubscriptions() {
 
     const handleAdd = useCallback(
         async (data: SubscriptionFormData, editingSubscription: Subscription | null = null) => {
-            if (!user || !firestore) return;
-
-            if (editingSubscription) {
-                try {
-                    const ref = doc(
-                        firestore,
-                        'users',
-                        user.uid,
-                        'subscriptions',
-                        editingSubscription.id
-                    );
-                    await updateDoc(ref, {
-                        ...data,
-                        renewalDate: Timestamp.fromDate(new Date(data.renewalDate)),
-                        updatedAt: Timestamp.now(),
-                    });
-                    toast({ title: 'Updated', description: `${data.name} has been updated.` });
-                } catch {
-                    toast({ title: 'Error', description: 'Failed to update subscription.', variant: 'destructive' });
-                }
-                return;
-            }
-
+            if (!user) return false;
             try {
-                const ref = doc(collection(firestore, 'users', user.uid, 'subscriptions'));
-                await setDoc(ref, {
-                    ...data,
-                    id: ref.id,
-                    userId: user.uid,
-                    source: 'manual',
-                    renewalDate: Timestamp.fromDate(new Date(data.renewalDate)),
-                    createdAt: Timestamp.now(),
-                    updatedAt: Timestamp.now(),
+                const idToken = await user.getIdToken();
+                const result = editingSubscription
+                    ? await updateSubscription(user.uid, editingSubscription.id, data, idToken)
+                    : await addSubscription(user.uid, data, 'manual', idToken);
+                if (!result.success) throw new Error(result.error ?? 'Subscription could not be saved.');
+                toast({
+                    title: editingSubscription ? 'Updated' : 'Added',
+                    description: editingSubscription ? `${data.name} has been updated.` : `${data.name} is now being tracked.`,
                 });
-                toast({ title: 'Added', description: `${data.name} is now being tracked.` });
-            } catch {
-                toast({ title: 'Error', description: 'Failed to add subscription.', variant: 'destructive' });
+                return true;
+            } catch (error) {
+                toast({
+                    title: 'Could not save subscription',
+                    description: error instanceof Error ? error.message : 'Please try again.',
+                    variant: 'destructive',
+                });
+                return false;
             }
         },
-        [user, firestore, toast]
+        [user, toast]
     );
 
     const handleDelete = useCallback(
         async (id: string) => {
-            if (!user || !firestore) return;
+            if (!user) return;
             // Immediately hide from UI
             setDeletedIds((prev) => new Set(prev).add(id));
             try {
-                await deleteDoc(doc(firestore, 'users', user.uid, 'subscriptions', id));
+                const idToken = await user.getIdToken();
+                const result = await deleteSubscription(user.uid, id, idToken);
+                if (!result.success) throw new Error(result.error ?? 'Subscription could not be deleted.');
                 toast({ title: 'Deleted', description: 'Subscription removed.' });
             } catch {
                 // Rollback the optimistic removal
@@ -125,21 +110,22 @@ export function useSubscriptions() {
                 toast({ title: 'Error', description: 'Failed to delete subscription.', variant: 'destructive' });
             }
         },
-        [user, firestore, toast]
+        [user, toast]
     );
 
     const handleVerify = useCallback(
         async (id: string) => {
-            if (!user || !firestore) return;
+            if (!user) return;
             try {
-                const ref = doc(firestore, 'users', user.uid, 'subscriptions', id);
-                await updateDoc(ref, { verified: true, updatedAt: Timestamp.now() });
+                const idToken = await user.getIdToken();
+                const result = await verifySubscription(user.uid, id, idToken);
+                if (!result.success) throw new Error(result.error ?? 'Subscription could not be verified.');
                 toast({ title: '✓ Verified', description: 'Subscription confirmed as accurate.' });
-            } catch {
-                toast({ title: 'Error', description: 'Failed to verify subscription.', variant: 'destructive' });
+            } catch (error) {
+                toast({ title: 'Could not verify subscription', description: error instanceof Error ? error.message : 'Please try again.', variant: 'destructive' });
             }
         },
-        [user, firestore, toast]
+        [user, toast]
     );
 
     return {

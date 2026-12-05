@@ -1,25 +1,20 @@
-/**
- * Gmail OAuth2 — Callback Handler (Multi-Account)
- *
- * GET /api/gmail/callback?code=<auth_code>&state=<userId>
- *
- * Exchanges the auth code for tokens, looks up the authenticated Gmail address
- * via the Google UserInfo API, encrypts the tokens, and persists them to
- * Firestore at: users/{userId}/connectedEmails/{docId}
- * (one document per Gmail account — supports multiple accounts per user)
- */
-
 import { NextRequest, NextResponse } from 'next/server';
 import { google } from 'googleapis';
+import { z } from 'zod';
 import { getFirestoreAdmin } from '@/lib/firebase-admin';
 import { encrypt } from '@/lib/encryption';
+import { GMAIL_OAUTH_STATE_COOKIE, verifyGmailOAuthState } from '@/lib/gmail-oauth-state';
 import { logger, requestIdFor, safeError } from '@/lib/logger';
+
+const callbackQuerySchema = z.object({
+    code: z.string().min(1).max(4096).optional(),
+    state: z.string().min(32).max(128).optional(),
+    error: z.string().max(256).optional(),
+});
 
 function getRedirectUri(request: NextRequest): string {
     const envUri = process.env.GOOGLE_REDIRECT_URI;
-    if (envUri && !envUri.includes('localhost')) {
-        return envUri;
-    }
+    if (envUri && !envUri.includes('localhost')) return envUri;
     const { host } = new URL(request.url);
     const actualProtocol = host.includes('localhost') ? 'http:' : 'https:';
     return `${actualProtocol}//${host}/api/gmail/callback`;
@@ -28,13 +23,7 @@ function getRedirectUri(request: NextRequest): string {
 function getOAuth2Client(redirectUri: string) {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-
-    if (!clientId || !clientSecret) {
-        throw new Error(
-            'Missing Google OAuth env vars: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET'
-        );
-    }
-
+    if (!clientId || !clientSecret) throw new Error('Google OAuth is not configured.');
     return new google.auth.OAuth2(clientId, clientSecret, redirectUri);
 }
 
@@ -43,74 +32,71 @@ export async function GET(request: NextRequest) {
     const redirect = (path: string) => {
         const response = NextResponse.redirect(new URL(path, request.url));
         response.headers.set('X-Request-ID', requestId);
+        response.cookies.set(GMAIL_OAUTH_STATE_COOKIE, '', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/api/gmail/callback',
+            maxAge: 0,
+        });
         return response;
     };
-    const { searchParams } = new URL(request.url);
-    const code = searchParams.get('code');
-    const userId = searchParams.get('state');
 
-    // Handle user denying access
-    const errorParam = searchParams.get('error');
-    if (errorParam) {
+    const params = new URL(request.url).searchParams;
+    const parsed = callbackQuerySchema.safeParse({
+        code: params.get('code') ?? undefined,
+        state: params.get('state') ?? undefined,
+        error: params.get('error') ?? undefined,
+    });
+    const cookieState = request.cookies.get(GMAIL_OAUTH_STATE_COOKIE)?.value ?? null;
+    const verifiedState = parsed.success
+        ? verifyGmailOAuthState(parsed.data.state ?? null, cookieState)
+        : null;
+
+    if (!parsed.success || !verifiedState) {
+        logger.warn('gmail', 'gmail_oauth_state_rejected', requestId);
+        return redirect('/dashboard?sync=error');
+    }
+
+    if (parsed.data.error) {
         logger.warn('gmail', 'gmail_oauth_denied', requestId);
         return redirect('/dashboard?sync=denied');
     }
 
-    if (!code || !userId) {
-        return NextResponse.json(
-            { error: 'Missing code or state (userId) from Google OAuth callback.' },
-            { status: 400, headers: { 'X-Request-ID': requestId } }
-        );
-    }
+    if (!parsed.data.code) return redirect('/dashboard?sync=error');
 
     try {
-        const redirectUri = getRedirectUri(request);
-        const oauth2Client = getOAuth2Client(redirectUri);
-
-
-
-        // ── Exchange auth code for tokens ─────────────────────────────────────
-        const { tokens } = await oauth2Client.getToken(code);
+        const oauth2Client = getOAuth2Client(getRedirectUri(request));
+        const { tokens } = await oauth2Client.getToken(parsed.data.code);
         oauth2Client.setCredentials(tokens);
 
-        // ── Resolve the Gmail address of the account just connected ───────────
         const oauth2Api = google.oauth2({ version: 'v2', auth: oauth2Client });
         const { data: userInfo } = await oauth2Api.userinfo.get();
-        const gmailAddress = userInfo.email ?? 'unknown@gmail.com';
+        const gmailAddress = z.string().email().safeParse(userInfo.email);
+        if (!gmailAddress.success) throw new Error('Google did not return a valid account email.');
 
-        // ── Encrypt the full token bundle ─────────────────────────────────────
-        const tokenPayload = JSON.stringify({
+        const encryptedTokens = encrypt(JSON.stringify({
             access_token: tokens.access_token,
             refresh_token: tokens.refresh_token,
             expiry_date: tokens.expiry_date,
             token_type: tokens.token_type,
             scope: tokens.scope,
-        });
-        const encryptedTokens = encrypt(tokenPayload);
+        }));
 
-        // ── Persist to connectedEmails sub-collection ─────────────────────────
-        // Each Gmail account is a separate document — enables multiple accounts.
         const db = getFirestoreAdmin();
-        const emailsRef = db.collection('users').doc(userId).collection('connectedEmails');
-
-        // Upsert by email address (avoid duplicates if user re-connects same account)
-        const existing = await emailsRef.where('email', '==', gmailAddress).limit(1).get();
+        const emailsRef = db.collection('users').doc(verifiedState.uid).collection('connectedEmails');
+        const existing = await emailsRef.where('email', '==', gmailAddress.data).limit(1).get();
         if (!existing.empty) {
-            await existing.docs[0].ref.update({
-                encryptedTokens,
-                updatedAt: new Date().toISOString(),
-            });
+            await existing.docs[0].ref.update({ encryptedTokens, updatedAt: new Date().toISOString() });
         } else {
             await emailsRef.add({
-                email: gmailAddress,
+                email: gmailAddress.data,
                 encryptedTokens,
                 connectedAt: new Date().toISOString(),
                 lastSyncedAt: null,
                 lastSyncCount: 0,
             });
         }
-
-
 
         return redirect('/dashboard?sync=connected');
     } catch (error) {

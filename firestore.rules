@@ -12,6 +12,7 @@
  * and direct link between a user's identity and their data.
  * - /users/{userId}: A document containing the user's account information.
  * - /users/{userId}/subscriptions/{subscriptionId}: A document for a single subscription.
+ * - /users/{userId}/notifications/{notificationId}: A user-readable alert that may be marked read.
  *
  * Key Security Decisions:
  * - Strict Ownership: All operations (read, create, update, delete) on a user's document
@@ -99,7 +100,21 @@ service cloud.firestore {
        *   Enforces user ownership for all subscription data, ensuring data privacy and integrity.
        */
       match /subscriptions/{subscriptionId} {
-        allow read, write: if isOwner(userId);
+        // Subscription writes go through authenticated server actions, which apply Zod validation.
+        allow read: if isOwner(userId);
+        allow write: if false;
+      }
+
+      /**
+       * Notifications are created and deleted only by trusted server jobs. The owner
+       * may read them and update only the `read` flag from the client.
+       */
+      match /notifications/{notificationId} {
+        allow get, list: if isOwner(userId);
+        allow create, delete: if false;
+        allow update: if isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+          && request.resource.data.read is bool;
       }
     }
   }

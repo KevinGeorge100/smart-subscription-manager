@@ -23,6 +23,8 @@ import { useTransition, useState, useEffect } from 'react';
 import { disconnectGmail } from '@/actions/gmail';
 import type { ConnectedEmail } from '@/actions/gmail';
 import { formatDistanceToNow } from 'date-fns';
+import { useUser } from '@/firebase';
+import { Loader2 } from 'lucide-react';
 
 interface QuickSyncCardProps {
     userId: string;
@@ -31,13 +33,39 @@ interface QuickSyncCardProps {
 }
 
 export function QuickSyncCard({ userId, accounts, onAccountsChanged }: QuickSyncCardProps) {
+    const { user } = useUser();
     const { toast } = useToast();
     const [isPending, startTransition] = useTransition();
+    const [isConnecting, setIsConnecting] = useState(false);
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
 
-    const connectUrl = `/api/gmail/connect?userId=${encodeURIComponent(userId)}`;
     const isConnected = accounts.length > 0;
+
+    async function handleConnect() {
+        if (!user || isConnecting) return;
+        setIsConnecting(true);
+        try {
+            const idToken = await user.getIdToken();
+            const response = await fetch('/api/gmail/connect', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${idToken}` },
+                cache: 'no-store',
+            });
+            const result = await response.json() as { url?: string; error?: string };
+            if (!response.ok || !result.url) {
+                throw new Error(result.error ?? 'Could not start Gmail connection. Please try again.');
+            }
+            window.location.assign(result.url);
+        } catch (error) {
+            toast({
+                title: 'Could not connect Gmail',
+                description: error instanceof Error ? error.message : 'Please try again.',
+                variant: 'destructive',
+            });
+            setIsConnecting(false);
+        }
+    }
 
     function handleDisconnect(accountId: string, email: string) {
         startTransition(async () => {
@@ -87,11 +115,10 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged }: QuickSync
                                 Scan inbox for subscription receipts
                             </p>
                         </div>
-                        <Button variant="outline" size="sm" asChild>
-                            <a href={connectUrl}>
-                                Connect
-                                <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
-                            </a>
+                        <Button variant="outline" size="sm" onClick={handleConnect} disabled={isConnecting}>
+                            {isConnecting ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
+                            Connect
+                            {!isConnecting && <ExternalLink className="ml-1.5 h-3.5 w-3.5" />}
                         </Button>
                     </div>
                 )}
@@ -130,11 +157,9 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged }: QuickSync
 
                 {/* Add another Gmail */}
                 {isConnected && (
-                    <Button variant="outline" size="sm" className="w-full" asChild>
-                        <a href={connectUrl}>
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Add another Gmail
-                        </a>
+                    <Button variant="outline" size="sm" className="w-full" onClick={handleConnect} disabled={isConnecting}>
+                        {isConnecting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
+                        Add another Gmail
                     </Button>
                 )}
 

@@ -25,17 +25,15 @@ flowchart LR
     Store --> Dashboard[Dashboard]
 ```
 
-The user can connect multiple Gmail accounts and initiate a sync. On dashboard load, the client also requests a sync when the previous sync is at least 24 hours old. The server reads Gmail messages with the granted scope, sends candidate content to extraction, deduplicates detected subscriptions, and saves records under the authenticated user's Firestore path. The UI reads those records for analytics and chat context. There is no scheduled Gmail sync route.
+The user can connect multiple Gmail accounts and initiate a sync. Gmail connection starts with a POST carrying the Firebase ID token; the server verifies it before creating a Google consent URL. The URL contains a random CSRF nonce, while a short-lived, HttpOnly, SameSite=Lax cookie stores the UID and nonce in an HMAC-signed payload. The callback validates the signature, expiry, cookie, and returned nonce, then consumes the cookie before saving tokens under that verified UID. On dashboard load, the client also requests a sync when the previous sync is at least 24 hours old. The server reads Gmail messages with the granted scope, sends candidate content to extraction, deduplicates detected subscriptions, and saves records under the authenticated user's Firestore path. The UI reads those records for analytics and chat context. There is no scheduled Gmail sync route.
 
 # Trust Boundaries
 
 - **Browser:** Untrusted caller. Firebase client configuration is public; the browser presents an ID token or session token for protected server operations. Caller-supplied UIDs are not authorization evidence.
-- **Next.js server:** Protected actions and AI routes verify Firebase identity and use the verified UID for privileged operations. The Gmail OAuth callback handles a separate redirect flow. Runtime credentials stay server-side; logs accept only safe metadata.
-- **Firebase Admin / Firestore:** Server credentials authorize privileged reads and writes. User records are partitioned by UID. The client Firestore path is also subject to Firestore security rules.
+- **Next.js server:** Protected actions and AI routes verify Firebase identity and use the verified UID for privileged operations. Write actions validate subscription, profile, notification-preference, and identifier inputs with Zod before privileged writes. Gmail OAuth start verifies the Firebase ID token; its callback accepts only a valid, unexpired, one-time state bound to the initiating session. Runtime credentials stay server-side; logs accept only safe metadata.
+- **Firebase Admin / Firestore:** Server credentials authorize privileged reads and writes. User records are partitioned by UID. Client subscription access is read-only; subscription writes use the validated server actions. Notification clients may read their own notifications and update only the boolean `read` field; only trusted server jobs can create or delete notification records.
 - **Gmail:** OAuth grants read-only mailbox access. Refresh tokens are encrypted with AES-256-GCM before Firestore storage. Email bodies are processed for extraction and must not enter application logs.
 - **Gemini:** Candidate email text or selected subscription context crosses to the external AI provider. Prompts and responses are excluded from structured application logs.
-
-The OAuth callback currently uses a user ID in its `state` parameter; binding that state cryptographically to the initiating authenticated session remains a security review item.
 
 # Deployment Architecture
 

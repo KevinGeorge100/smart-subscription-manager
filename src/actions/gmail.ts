@@ -16,6 +16,7 @@ import { addSubscription } from './subscriptions';
 import { revalidatePath } from 'next/cache';
 import { verifyAuth } from '@/lib/auth';
 import { durationMs, logger, newRequestId, safeError } from '@/lib/logger';
+import { z } from 'zod';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -26,6 +27,10 @@ interface StoredTokens {
     token_type: string | null;
     scope: string | null;
 }
+
+const userIdSchema = z.string().min(1).max(128);
+const accountIdSchema = z.string().min(1).max(128).refine((value) => !value.includes('/'));
+const syncTimeframeSchema = z.enum(['30d', '730d']);
 
 export interface ConnectedEmail {
     id: string;
@@ -204,7 +209,8 @@ export async function getGmailConnectionStatus(userId: string, idToken?: string)
 }> {
     try {
         const { uid: authUid } = await verifyAuth(idToken);
-        if (userId && userId !== authUid) {
+        const userIdResult = userIdSchema.safeParse(userId);
+        if (!userIdResult.success || userIdResult.data !== authUid) {
             return { connected: false, accounts: [], error: 'Forbidden: Cannot access another user Gmail status' };
         }
 
@@ -252,10 +258,13 @@ export async function syncSubscriptions(
     logger.info('gmail', 'gmail_sync_started', requestId);
     try {
         const { uid: authUid } = await verifyAuth(idToken);
-        if (userId && userId !== authUid) {
+        const userIdResult = userIdSchema.safeParse(userId);
+        const timeframeResult = syncTimeframeSchema.safeParse(timeframe);
+        if (!userIdResult.success || userIdResult.data !== authUid) {
             logger.warn('gmail', 'authorization_denied', requestId, { operation: 'sync' });
             return { success: false, error: 'Forbidden: Cannot sync another user subscriptions' };
         }
+        if (!timeframeResult.success) return { success: false, error: 'Unsupported Gmail scan timeframe.' };
 
         const db = getFirestoreAdmin();
         const snapshot = await db
@@ -279,7 +288,7 @@ export async function syncSubscriptions(
                 };
 
                 const gmail = await buildGmailClientFromDoc(authUid, doc.id, encryptedTokens);
-                const texts = await scanGmailAccount(gmail, email, timeframe);
+                const texts = await scanGmailAccount(gmail, email, timeframeResult.data);
                 allEmailTexts.push(...texts);
             })
         );
@@ -388,14 +397,17 @@ export async function disconnectGmail(
 ): Promise<{ success: boolean; error?: string }> {
     try {
         const { uid: authUid } = await verifyAuth(idToken);
-        if (userId && userId !== authUid) {
+        const userIdResult = userIdSchema.safeParse(userId);
+        const accountIdResult = accountIdSchema.safeParse(accountId);
+        if (!userIdResult.success || userIdResult.data !== authUid) {
             return { success: false, error: 'Forbidden: Cannot disconnect another user account' };
         }
+        if (!accountIdResult.success) return { success: false, error: 'Invalid Gmail account ID.' };
 
         const db = getFirestoreAdmin();
         await db
             .collection('users').doc(authUid)
-            .collection('connectedEmails').doc(accountId)
+            .collection('connectedEmails').doc(accountIdResult.data)
             .delete();
 
         revalidatePath('/dashboard');
