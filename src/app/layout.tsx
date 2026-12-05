@@ -42,14 +42,13 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
-        <meta name="theme-color" content="#3b82f6" />
+        <meta name="theme-color" content="#0D0D0D" />
       </head>
       <body className="font-sans antialiased">
         <FirebaseClientProvider>
           <ThemeProvider
             attribute="class"
             defaultTheme="dark"
-            enableSystem
             disableTransitionOnChange
           >
             <AnalyticsProvider>

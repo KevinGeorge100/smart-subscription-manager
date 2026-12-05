@@ -51,14 +51,14 @@ export function FirstRunOnboarding({
             </CardHeader>
             <CardContent className="space-y-5">
                 <ol className="grid gap-3 md:grid-cols-3">
-                    <li className="flex items-start gap-3 rounded-xl border border-border/40 bg-background/30 p-3">
+                    <li className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/30 p-3">
                         <ChecklistMark complete />
                         <div>
                             <p className="text-sm font-medium">Account created</p>
                             <p className="mt-0.5 text-xs text-muted-foreground">You’re signed in and ready to begin.</p>
                         </div>
                     </li>
-                    <li className="flex items-start gap-3 rounded-xl border border-border/40 bg-background/30 p-3">
+                    <li className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/30 p-3">
                         <ChecklistMark complete={gmailConnected} />
                         <div>
                             <p className="text-sm font-medium">Connect Gmail or add your first subscription</p>
@@ -67,7 +67,7 @@ export function FirstRunOnboarding({
                             </p>
                         </div>
                     </li>
-                    <li className="flex items-start gap-3 rounded-xl border border-border/40 bg-background/30 p-3">
+                    <li className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/30 p-3">
                         <ChecklistMark complete={hasReviewedSpendOutlook} />
                         <div>
                             <p className="text-sm font-medium">Review your 12-month spend outlook</p>

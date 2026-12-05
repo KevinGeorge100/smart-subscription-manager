@@ -223,7 +223,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             {/* ─── Main Content ─── */}
             <div className="flex-1 lg:pl-64">
                 {/* Top Bar */}
-                <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b border-border/40 bg-background/80 backdrop-blur-xl px-4 md:px-6">
+                <header className="sticky top-0 z-40 flex h-16 items-center gap-4 border-b border-border/80 bg-background/80 backdrop-blur-xl px-4 md:px-6">
                     <Button
                         variant="ghost"
                         size="icon"

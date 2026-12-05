@@ -77,7 +77,7 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
     const totalProjected = data.reduce((sum, p) => sum + (p.projected ?? 0), 0);
 
     return (
-        <Card id="spend-outlook" className="glass scroll-mt-24 border-border/40">
+        <Card id="spend-outlook" className="glass scroll-mt-24 border-border/80">
             <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-2 flex-wrap">
                     <div>
@@ -147,13 +147,13 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                                 <defs>
                                     {/* Current subscription run-rate estimate — blue */}
                                     <linearGradient id="gradRunRate" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="hsl(217 91% 60%)" stopOpacity={0.35} />
-                                        <stop offset="95%" stopColor="hsl(217 91% 60%)" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="hsl(var(--chart-4))" stopOpacity={0.35} />
+                                        <stop offset="95%" stopColor="hsl(var(--chart-4))" stopOpacity={0} />
                                     </linearGradient>
-                                    {/* Projected — cyan */}
+                                    {/* Projected — amber */}
                                     <linearGradient id="gradProjected" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="hsl(189 94% 43%)" stopOpacity={0.25} />
-                                        <stop offset="95%" stopColor="hsl(189 94% 43%)" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="hsl(var(--chart-2))" stopOpacity={0.25} />
+                                        <stop offset="95%" stopColor="hsl(var(--chart-2))" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
 
@@ -204,7 +204,7 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                                     type="monotone"
                                     dataKey="runRateEstimate"
                                     name="runRateEstimate"
-                                    stroke="hsl(217 91% 60%)"
+                                    stroke="hsl(var(--chart-4))"
                                     strokeWidth={2}
                                     fill="url(#gradRunRate)"
                                     connectNulls
@@ -217,7 +217,7 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                                     type="monotone"
                                     dataKey="projected"
                                     name="projected"
-                                    stroke="hsl(189 94% 43%)"
+                                    stroke="hsl(var(--chart-2))"
                                     strokeWidth={2}
                                     strokeDasharray="5 3"
                                     fill="url(#gradProjected)"
@@ -232,11 +232,11 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                                         type="monotone"
                                         dataKey="optimized"
                                         name="optimized"
-                                        stroke="hsl(142 76% 36%)"
+                                        stroke="hsl(var(--chart-1))"
                                         strokeWidth={2}
                                         strokeDasharray="6 3"
                                         dot={false}
-                                        activeDot={{ r: 4, strokeWidth: 0, fill: 'hsl(142 76% 36%)' }}
+                                        activeDot={{ r: 4, strokeWidth: 0, fill: 'hsl(var(--chart-1))' }}
                                         connectNulls
                                         isAnimationActive={true}
                                         animationDuration={600}

@@ -65,7 +65,7 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
     }
 
     return (
-        <Card className="glass border-border/40">
+        <Card className="glass border-border/80">
             <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                     <CardTitle className="text-lg font-semibold">Quick Sync</CardTitle>
@@ -116,7 +116,7 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
                 {accounts.map((account) => (
                     <div
                         key={account.id}
-                        className="flex items-center gap-3 rounded-lg border border-border/40 bg-muted/30 px-3 py-2.5"
+                        className="flex items-center gap-3 rounded-lg border border-border/80 bg-muted/30 px-3 py-2.5"
                     >
                         <div className="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-500/10 flex-shrink-0">
                             <Mail className="h-4 w-4 text-emerald-400" />

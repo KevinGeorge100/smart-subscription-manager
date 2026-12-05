@@ -4,54 +4,89 @@
 
 @layer base {
 
-  /* ─── SubZero Deep Obsidian Theme ─── */
+  /* ─── SubZero Obsidian & Bone Theme ─── */
   :root {
-    --background: 222 47% 5%;
-    --foreground: 210 40% 96%;
+    --background: 0 0% 5%;
+    --foreground: 60 20% 95%;
 
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 96%;
+    --card: 0 0% 8%;
+    --card-foreground: 60 20% 95%;
 
-    --popover: 222 47% 8%;
-    --popover-foreground: 210 40% 96%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 60 20% 95%;
 
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 5%;
+    --primary: 60 20% 95%;
+    --primary-foreground: 0 0% 5%;
 
-    --secondary: 215 28% 14%;
-    --secondary-foreground: 210 40% 96%;
+    --secondary: 0 0% 11%;
+    --secondary-foreground: 60 20% 95%;
 
-    --muted: 215 28% 12%;
-    --muted-foreground: 215 20% 50%;
+    --muted: 0 0% 11%;
+    --muted-foreground: 0 0% 65%;
 
-    --accent: 270 60% 60%;
-    --accent-foreground: 210 40% 96%;
+    --accent: 0 0% 11%;
+    --accent-foreground: 60 20% 95%;
 
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 358 100% 68%;
+    --destructive-foreground: 0 0% 5%;
 
-    --border: 215 28% 13%;
-    --input: 215 28% 15%;
-    --ring: 217 91% 60%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 163 76% 50%;
 
     --radius: 0.75rem;
 
     /* Recharts */
-    --chart-1: 217 91% 60%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 270 60% 60%;
-    --chart-4: 35 90% 56%;
-    --chart-5: 340 65% 55%;
+    --chart-1: 163 76% 50%; /* mint: #1EE3A8 */
+    --chart-2: 39 91% 55%;  /* amber: #F5A623 */
+    --chart-3: 358 100% 68%; /* coral: #FF5A5F */
+    --chart-4: 217 91% 65%;
+    --chart-5: 189 94% 48%;
 
     /* Sidebar */
-    --sidebar-background: 222 47% 4%;
-    --sidebar-foreground: 215 20% 55%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 222 47% 5%;
-    --sidebar-accent: 215 28% 12%;
-    --sidebar-accent-foreground: 210 40% 96%;
-    --sidebar-border: 215 28% 10%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-background: 0 0% 5%;
+    --sidebar-foreground: 0 0% 65%;
+    --sidebar-primary: 163 76% 50%;
+    --sidebar-primary-foreground: 0 0% 5%;
+    --sidebar-accent: 0 0% 11%;
+    --sidebar-accent-foreground: 60 20% 95%;
+    --sidebar-border: 0 0% 15%;
+    --sidebar-ring: 163 76% 50%;
+  }
+
+  .light {
+    --background: 60 20% 95%;
+    --foreground: 0 0% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 60 20% 95%;
+    --secondary: 0 0% 91%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 91%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 0 0% 91%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 358 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 82%;
+    --input: 0 0% 82%;
+    --ring: 163 76% 32%;
+    --chart-1: 163 76% 36%;
+    --chart-2: 39 91% 42%;
+    --chart-3: 358 72% 42%;
+    --chart-4: 217 91% 45%;
+    --chart-5: 189 94% 35%;
+    --sidebar-background: 60 20% 93%;
+    --sidebar-foreground: 0 0% 40%;
+    --sidebar-primary: 163 76% 32%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 88%;
+    --sidebar-accent-foreground: 0 0% 9%;
+    --sidebar-border: 0 0% 82%;
+    --sidebar-ring: 163 76% 32%;
   }
 }
 
@@ -68,15 +103,17 @@
 /* ─── Utility Classes ─── */
 @layer utilities {
   .glass {
-    @apply bg-white/[0.03] backdrop-blur-xl border border-white/[0.06] shadow-xl;
+    @apply bg-card/95 backdrop-blur-xl border border-border/80;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
   }
 
   .glass-hover {
-    @apply hover:bg-white/[0.08] hover:border-white/[0.12] transition-all duration-300;
+    @apply hover:bg-muted hover:border-border transition-all duration-300;
   }
 
   .glass-strong {
-    @apply bg-white/[0.06] backdrop-blur-2xl border border-white/[0.1] shadow-2xl;
+    @apply bg-muted backdrop-blur-2xl border border-border/80;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
   }
 
   .glow-primary {

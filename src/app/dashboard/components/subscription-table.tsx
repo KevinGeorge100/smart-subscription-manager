@@ -92,7 +92,7 @@ export function SubscriptionTable({
 
     if (error && !isLoading && onRetry) {
         return (
-            <Card className="glass border-border/40">
+            <Card className="glass border-border/80">
                 <CardContent className="p-4">
                     <RetryError title="Subscriptions didn’t load" onRetry={onRetry} />
                 </CardContent>
@@ -102,7 +102,7 @@ export function SubscriptionTable({
 
     if (isLoading || !mounted) {
         return (
-            <Card className="glass border-border/40">
+            <Card className="glass border-border/80">
                 <CardContent className="p-6">
                     <div className="space-y-3">
                         {[1, 2, 3].map((i) => (
@@ -118,7 +118,7 @@ export function SubscriptionTable({
     }
 
     return (
-        <Card className="glass border-border/40">
+        <Card className="glass border-border/80">
             <CardHeader className="pb-3">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>

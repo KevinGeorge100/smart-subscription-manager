@@ -11,7 +11,13 @@ import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RetryError } from '@/components/retry-error';
 
-const COLORS = ['#3b82f6', '#8b5cf6', '#06b6d4', '#ec4899', '#f59e0b', '#10b981'];
+const COLORS = [
+    'hsl(var(--chart-1))',
+    'hsl(var(--chart-2))',
+    'hsl(var(--chart-3))',
+    'hsl(var(--chart-4))',
+    'hsl(var(--chart-5))',
+];
 
 export default function AnalyticsPage() {
     const { subscriptions, isLoading, error, retry } = useSubscriptions();
@@ -55,7 +61,7 @@ export default function AnalyticsPage() {
         return (
             <div className="space-y-6">
                 {pageHeading}
-                <Card className="glass border-border/40">
+                <Card className="glass border-border/80">
                     <CardContent className="flex flex-col items-center py-12 text-center">
                         <p className="font-medium">Your analytics will appear when you add a subscription.</p>
                         <p className="mt-2 max-w-md text-sm text-muted-foreground">Add one manually or connect Gmail to find likely subscription receipts.</p>
@@ -80,7 +86,7 @@ export default function AnalyticsPage() {
                 </div>
 
                 {/* Category Breakdown */}
-                <Card className="glass border-border/40">
+                <Card className="glass border-border/80">
                     <CardHeader>
                         <CardTitle className="text-lg font-semibold">Spending by Category</CardTitle>
                         <CardDescription>Monthly equivalent spend per category</CardDescription>
@@ -120,7 +126,7 @@ export default function AnalyticsPage() {
                 </Card>
 
                 {/* Savings Potential Card */}
-                <Card className="glass border-border/40 bg-gradient-to-br from-primary/5 to-purple-500/5">
+                <Card className="glass border-border/80 bg-gradient-to-br from-primary/5 to-purple-500/5">
                     <CardHeader>
                         <CardTitle className="text-lg font-semibold">Optimization Insights</CardTitle>
                         <CardDescription>How to reduce your monthly burn</CardDescription>

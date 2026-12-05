@@ -25,7 +25,7 @@ export function KillListCard({ insights, isLoading, error, onRetry, hasSubscript
 
     if (error && onRetry) {
         return (
-            <Card className="glass border-border/40">
+            <Card className="glass border-border/80">
                 <CardHeader><CardTitle className="text-lg font-semibold">Spending insights</CardTitle></CardHeader>
                 <CardContent><RetryError compact title="Insights didn’t load" onRetry={onRetry} /></CardContent>
             </Card>
@@ -34,13 +34,13 @@ export function KillListCard({ insights, isLoading, error, onRetry, hasSubscript
 
     if (isLoading || !mounted) {
         return (
-            <Card className="glass border-border/40 animate-pulse bg-muted/20 h-[300px]" />
+            <Card className="glass border-border/80 animate-pulse bg-muted/20 h-[300px]" />
         );
     }
 
     if (killSuggestions.length === 0) {
         return (
-            <Card className="glass border-border/40 border-emerald-500/20 bg-emerald-500/5">
+            <Card className="glass border-border/80 border-emerald-500/20 bg-emerald-500/5">
                 <CardHeader className="pb-2">
                     <div className="flex items-center gap-2">
                         <CheckCircle2 className="h-5 w-5 text-emerald-500" />
@@ -62,7 +62,7 @@ export function KillListCard({ insights, isLoading, error, onRetry, hasSubscript
     }
 
     return (
-        <Card className="glass border-border/40 border-red-500/20 bg-red-500/5">
+        <Card className="glass border-border/80 border-red-500/20 bg-red-500/5">
             <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">

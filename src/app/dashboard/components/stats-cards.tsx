@@ -51,7 +51,7 @@ export function StatsCards({ stats, isLoading }: StatsCardsProps) {
     return (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {cards.map((card) => (
-                <Card key={card.label} className="glass border-border/40">
+                <Card key={card.label} className="glass border-border/80">
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
                         <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                             {card.label}

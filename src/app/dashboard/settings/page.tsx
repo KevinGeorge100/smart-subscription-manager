@@ -323,7 +323,7 @@ function SettingsContent() {
                         <TabsContent value="profile" className="m-0 space-y-6">
 
                             {/* Avatar + Name */}
-                            <Card className="glass border-border/40">
+                            <Card className="glass border-border/80">
                                 <CardHeader>
                                     <CardTitle>Profile Information</CardTitle>
                                     <CardDescription>Your name and photo are shown across the dashboard.</CardDescription>
@@ -411,7 +411,7 @@ function SettingsContent() {
                             </Card>
 
                             {/* Linked accounts */}
-                            <Card className="glass border-border/40">
+                            <Card className="glass border-border/80">
                                 <CardHeader>
                                     <CardTitle>Linked Accounts</CardTitle>
                                     <CardDescription>Third-party accounts connected to your SubZero profile.</CardDescription>
@@ -495,7 +495,7 @@ function SettingsContent() {
                         {/* ── Security Tab ─────────────────────────────── */}
                         <TabsContent value="security" className="m-0 space-y-6">
                             {isEmailProvider ? (
-                                <Card className="glass border-border/40">
+                                <Card className="glass border-border/80">
                                     <CardHeader>
                                         <CardTitle className="flex items-center gap-2">
                                             <Key className="h-4 w-4" />
@@ -546,7 +546,7 @@ function SettingsContent() {
                                     </CardContent>
                                 </Card>
                             ) : (
-                                <Card className="glass border-border/40">
+                                <Card className="glass border-border/80">
                                     <CardContent className="pt-6">
                                         <div className="flex items-start gap-4 p-4 rounded-xl bg-muted/10 border border-border/30">
                                             <Shield className="h-5 w-5 text-primary mt-0.5" />
@@ -561,7 +561,7 @@ function SettingsContent() {
                                 </Card>
                             )}
 
-                            <Card className="glass border-border/40">
+                            <Card className="glass border-border/80">
                                 <CardHeader>
                                     <CardTitle>Active Sessions</CardTitle>
                                     <CardDescription>Devices currently signed into your account.</CardDescription>
@@ -585,7 +585,7 @@ function SettingsContent() {
 
                         {/* ── Notifications Tab ─────────────────────────── */}
                         <TabsContent value="notifications" className="m-0 space-y-6">
-                            <Card className="glass border-border/40">
+                            <Card className="glass border-border/80">
                                 <CardHeader>
                                     <CardTitle>Notification Preferences</CardTitle>
                                     <CardDescription>Choose how you want to be alerted about upcoming renewals.</CardDescription>
@@ -617,7 +617,7 @@ function SettingsContent() {
                                 </CardContent>
                             </Card>
 
-                            <Card className="glass border-border/40 bg-primary/5">
+                            <Card className="glass border-border/80 bg-primary/5">
                                 <CardContent className="pt-6">
                                     <div className="flex items-start gap-4">
                                         <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">

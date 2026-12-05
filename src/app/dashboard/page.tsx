@@ -25,7 +25,7 @@ const FinancialPulse = dynamic(
     {
         ssr: false,
         loading: () => (
-            <Card className="glass border-border/40">
+            <Card className="glass border-border/80">
                 <CardContent className="p-6">
                     <Skeleton className="h-52 w-full rounded-lg" />
                 </CardContent>
@@ -36,17 +36,17 @@ const FinancialPulse = dynamic(
 
 const QuickSyncCard = dynamic(
     () => import('./components/quick-sync-card').then((m) => ({ default: m.QuickSyncCard })),
-    { ssr: false, loading: () => <Card className="glass border-border/40"><CardContent className="p-6"><Skeleton className="h-32 w-full rounded-lg" /></CardContent></Card> }
+    { ssr: false, loading: () => <Card className="glass border-border/80"><CardContent className="p-6"><Skeleton className="h-32 w-full rounded-lg" /></CardContent></Card> }
 );
 
 const KillListCard = dynamic(
     () => import('./components/kill-list-card').then((m) => ({ default: m.KillListCard })),
-    { ssr: false, loading: () => <Card className="glass border-border/40"><CardContent className="p-6"><Skeleton className="h-24 w-full rounded-lg" /></CardContent></Card> }
+    { ssr: false, loading: () => <Card className="glass border-border/80"><CardContent className="p-6"><Skeleton className="h-24 w-full rounded-lg" /></CardContent></Card> }
 );
 
 const UpcomingRenewals = dynamic(
     () => import('./components/upcoming-renewals').then((m) => ({ default: m.UpcomingRenewals })),
-    { ssr: false, loading: () => <Card className="glass border-border/40"><CardContent className="p-6"><Skeleton className="h-24 w-full rounded-lg" /></CardContent></Card> }
+    { ssr: false, loading: () => <Card className="glass border-border/80"><CardContent className="p-6"><Skeleton className="h-24 w-full rounded-lg" /></CardContent></Card> }
 );
 
 import { SubscriptionTable } from './components/subscription-table';

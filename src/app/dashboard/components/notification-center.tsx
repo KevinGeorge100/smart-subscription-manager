@@ -40,7 +40,7 @@ export function NotificationCenter() {
                     )}
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[350px] p-0 glass border-border/40 shadow-2xl" align="end" sideOffset={12}>
+            <PopoverContent className="w-[350px] p-0 glass border-border/80" align="end" sideOffset={12}>
                 <div className="flex items-center justify-between p-4 border-b border-border/20">
                     <h3 className="font-semibold text-sm">Notifications</h3>
                     <Button

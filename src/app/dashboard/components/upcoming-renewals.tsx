@@ -22,7 +22,7 @@ export function UpcomingRenewals({ subscriptions, isLoading, error, onRetry }: U
 
     if (error && !isLoading && onRetry) {
         return (
-            <Card className="glass border-border/40">
+            <Card className="glass border-border/80">
                 <CardHeader className="pb-3"><CardTitle className="text-lg font-semibold">Upcoming Renewals</CardTitle></CardHeader>
                 <CardContent><RetryError compact title="Renewals didn’t load" onRetry={onRetry} /></CardContent>
             </Card>
@@ -31,7 +31,7 @@ export function UpcomingRenewals({ subscriptions, isLoading, error, onRetry }: U
 
     if (isLoading || !mounted) {
         return (
-            <Card className="glass border-border/40">
+            <Card className="glass border-border/80">
                 <CardHeader className="pb-3">
                     <CardTitle className="text-lg font-semibold">Upcoming Renewals</CardTitle>
                 </CardHeader>
@@ -55,7 +55,7 @@ export function UpcomingRenewals({ subscriptions, isLoading, error, onRetry }: U
         .sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime());
 
     return (
-        <Card className="glass border-border/40">
+        <Card className="glass border-border/80">
             <CardHeader className="pb-3">
                 <CardTitle className="text-lg font-semibold flex items-center gap-2">
                     <CalendarClock className="h-4 w-4 text-primary" />

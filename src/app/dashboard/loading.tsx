@@ -20,7 +20,7 @@ export default function DashboardLoading() {
             {/* Stats Cards */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[1, 2, 3, 4].map((i) => (
-                    <Card key={i} className="glass border-border/40">
+                    <Card key={i} className="glass border-border/80">
                         <CardHeader className="pb-2">
                             <Skeleton className="h-4 w-28" />
                         </CardHeader>
@@ -36,7 +36,7 @@ export default function DashboardLoading() {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 {/* Left — chart + table */}
                 <div className="lg:col-span-2 space-y-6">
-                    <Card className="glass border-border/40">
+                    <Card className="glass border-border/80">
                         <CardHeader>
                             <Skeleton className="h-5 w-36" />
                         </CardHeader>
@@ -44,7 +44,7 @@ export default function DashboardLoading() {
                             <Skeleton className="h-52 w-full rounded-lg" />
                         </CardContent>
                     </Card>
-                    <Card className="glass border-border/40">
+                    <Card className="glass border-border/80">
                         <CardContent className="p-6 space-y-3">
                             {[1, 2, 3, 4].map((i) => (
                                 <Skeleton key={i} className="h-14 w-full rounded-lg" />
@@ -56,7 +56,7 @@ export default function DashboardLoading() {
                 {/* Right sidebar */}
                 <div className="space-y-6">
                     {[1, 2, 3].map((i) => (
-                        <Card key={i} className="glass border-border/40">
+                        <Card key={i} className="glass border-border/80">
                             <CardContent className="p-6 space-y-3">
                                 <Skeleton className="h-5 w-28" />
                                 <Skeleton className="h-4 w-full" />
