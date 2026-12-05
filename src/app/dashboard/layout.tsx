@@ -149,7 +149,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                                     <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                                 </div>
                             </button>
-                            {profileError && <button type="button" onClick={retryProfile} className="mt-2 w-full text-left text-[11px] text-destructive hover:underline">Profile details unavailable · Retry</button>}
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" side="right" className="w-56 mb-2">
                             <DropdownMenuLabel className="font-normal">
