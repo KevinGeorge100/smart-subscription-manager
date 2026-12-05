@@ -41,6 +41,7 @@ import type { Subscription } from '@/types';
 import { CATEGORIES } from '@/types';
 import { differenceInCalendarDays, format } from 'date-fns';
 import { RetryError } from '@/components/retry-error';
+import { formatINR } from '@/lib/finance-utils';
 
 interface SubscriptionTableProps {
     subscriptions: Subscription[] | null;
@@ -123,7 +124,7 @@ export function SubscriptionTable({
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <CardTitle className="text-lg font-semibold">
-                            Subscriptions
+                            Recurring Ledger
                         </CardTitle>
                         <CardDescription>
                             {subscriptions?.length ?? 0} active subscription
@@ -218,19 +219,19 @@ export function SubscriptionTable({
                                                 className="text-[10px] px-1.5 py-0 bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20"
                                             >
                                                 <BrainCircuit className="h-3 w-3 mr-1" />
-                                                ✨ AI Detected
+                                                Flagged for Review
                                             </Badge>
                                         ) : sub.source === 'ai-detected' && sub.verified ? (
                                             <Badge
                                                 className="text-[10px] px-1.5 py-0 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                                             >
                                                 <CheckCircle2 className="h-3 w-3 mr-1" />
-                                                Verified
+                                                Confirmed
                                             </Badge>
                                         ) : (
                                             <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
                                                 <User className="h-3 w-3 mr-1" />
-                                                Manual
+                                                Added Manually
                                             </Badge>
                                         )}
                                     </div>
@@ -255,7 +256,7 @@ export function SubscriptionTable({
                                 {/* Amount */}
                                 <div className="text-right shrink-0">
                                     <p className="font-semibold text-sm tabular-nums">
-                                        ₹{sub.amount.toFixed(2)}
+                                        {formatINR(sub.amountInBaseCurrency ?? sub.amount)}
                                     </p>
                                     <p className="text-xs text-muted-foreground">
                                         /{sub.billingCycle === 'monthly' ? 'mo' : 'yr'}

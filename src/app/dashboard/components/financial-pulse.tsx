@@ -30,7 +30,9 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
-import type { BurnDataPoint } from '@/types';
+import type { BurnDataPoint, Subscription } from '@/types';
+import { addMonths, format, isSameMonth, startOfMonth } from 'date-fns';
+import { formatINR } from '@/lib/finance-utils';
 
 interface FinancialPulseProps {
     data: BurnDataPoint[];
@@ -38,36 +40,68 @@ interface FinancialPulseProps {
     currentMonth: string;
     /** Annual savings achievable by switching monthly subs to yearly (INR). */
     annualSavings?: number;
+    subscriptions: Subscription[];
 }
 
 // ── Custom Tooltip ─────────────────────────────────────────────────────────────
 
-function BurnTooltip({ active, payload, label }: {
+function BurnTooltip({ active, payload, label, data, subscriptions, monthlyRunRate }: {
     active?: boolean;
     payload?: Array<{ name: string; value: number; color: string }>;
     label?: string;
+    data: BurnDataPoint[];
+    subscriptions: Subscription[];
+    monthlyRunRate: number;
 }) {
     if (!active || !payload?.length) return null;
+    const pointIndex = data.findIndex((point) => point.month === label);
+    const firstForecastIndex = data.findIndex((point) => point.projected !== undefined);
+    const forecastOffset = pointIndex - firstForecastIndex;
+    const renewalMonth = forecastOffset >= 0
+        ? addMonths(startOfMonth(new Date()), forecastOffset)
+        : null;
+    const annualRenewals = renewalMonth
+        ? subscriptions.filter((sub) => sub.billingCycle === 'yearly' && isSameMonth(sub.renewalDate, renewalMonth))
+        : [];
+    const annualRenewalTotal = annualRenewals.reduce(
+        (total, sub) => total + (sub.amountInBaseCurrency ?? sub.amount),
+        0,
+    );
+
     return (
-        <div className="rounded-lg border border-border/50 bg-background/95 backdrop-blur-sm px-3 py-2 shadow-xl text-xs">
+        <div className="min-w-48 rounded-lg border border-border/50 bg-background/95 px-3 py-2 text-xs shadow-xl backdrop-blur-sm">
             <p className="font-semibold text-foreground mb-1.5">{label}</p>
             {payload.map((entry) => (
-                <p key={entry.name} style={{ color: entry.color }} className="capitalize leading-5">
+                <p key={entry.name} style={{ color: entry.color }} className="leading-5">
                     {entry.name === 'runRateEstimate'
                         ? 'Run-rate estimate'
                         : entry.name === 'projected'
-                            ? 'Projected'
-                            : 'Optimized'}
-                    : <span className="font-medium tabular-nums">₹{entry.value.toFixed(2)}</span>
+                            ? 'Projected total'
+                            : 'Lower-cost scenario'}
+                    : <span className="font-medium tabular-nums">{formatINR(entry.value)}</span>
                 </p>
             ))}
+            {payload.some((entry) => entry.name === 'projected') && (
+                <div className="mt-1.5 border-t border-border/50 pt-1.5 leading-5 text-muted-foreground">
+                    <p>Monthly run-rate: <span className="tabular-nums">{formatINR(monthlyRunRate)}</span></p>
+                    <p>Annual renewals: <span className="tabular-nums">+{formatINR(annualRenewalTotal)}</span></p>
+                    {annualRenewals.length > 0 && (
+                        <p className="mt-1 max-w-56 break-words">Scheduled: {annualRenewals.map((sub) => sub.name).join(', ')}</p>
+                    )}
+                </div>
+            )}
+            {pointIndex >= 0 && pointIndex < firstForecastIndex && (
+                <p className="mt-1.5 max-w-56 border-t border-border/50 pt-1.5 text-muted-foreground">
+                    Historical context repeats today&apos;s run-rate; it is not transaction history.
+                </p>
+            )}
         </div>
     );
 }
 
 // ── Chart Component ────────────────────────────────────────────────────────────
 
-export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: FinancialPulseProps) {
+export function FinancialPulse({ data, currentMonth, annualSavings = 0, subscriptions }: FinancialPulseProps) {
     const [showOptimized, setShowOptimized] = useState(false);
     const [mounted, setMounted] = useState(false);
     useEffect(() => {
@@ -75,6 +109,25 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
     }, []);
 
     const totalProjected = data.reduce((sum, p) => sum + (p.projected ?? 0), 0);
+    const monthlyRunRate = subscriptions.reduce((sum, sub) => {
+        const amount = sub.amountInBaseCurrency ?? sub.amount;
+        return sum + (sub.billingCycle === 'yearly' ? amount / 12 : amount);
+    }, 0);
+    const forecastPoints = data.filter((point) => point.projected !== undefined);
+    const peakPoint = forecastPoints.reduce<BurnDataPoint | null>(
+        (peak, point) => !peak || (point.projected ?? 0) > (peak.projected ?? 0) ? point : peak,
+        null,
+    );
+    const peakMonthIndex = peakPoint ? forecastPoints.indexOf(peakPoint) : -1;
+    const peakMonth = peakMonthIndex >= 0 ? addMonths(startOfMonth(new Date()), peakMonthIndex) : null;
+    const peakRenewals = peakMonth
+        ? subscriptions.filter((sub) => sub.billingCycle === 'yearly' && isSameMonth(sub.renewalDate, peakMonth))
+        : [];
+    const peakRenewalTotal = peakRenewals.reduce(
+        (total, sub) => total + (sub.amountInBaseCurrency ?? sub.amount),
+        0,
+    );
+    const peakRenewalNames = peakRenewals.slice(0, 3).map((sub) => sub.name).join(', ');
 
     return (
         <Card id="spend-outlook" className="glass scroll-mt-24 border-border/80">
@@ -88,6 +141,17 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                         <CardDescription className="mt-0.5 text-xs">
                             Current subscription run-rate and a 12-month estimate. Past months repeat today’s tracked list; they are not transaction history.
                         </CardDescription>
+                        {peakPoint && peakMonth && (peakPoint.projected ?? 0) > 0 && (
+                            <div className="mt-3 inline-flex max-w-full flex-col gap-1 rounded-xl border border-border/80 bg-card px-3 py-2 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
+                                <span className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">Peak estimate</span>
+                                <span className="font-semibold tabular-nums">{format(peakMonth, 'MMMM yyyy')} · {formatINR(peakPoint.projected ?? 0)}</span>
+                                <span className="min-w-0 break-words text-muted-foreground">
+                                    {peakRenewals.length > 0
+                                        ? `Annual renewals add ${formatINR(peakRenewalTotal)}: ${peakRenewalNames}${peakRenewals.length > 3 ? ` +${peakRenewals.length - 3} more` : ''}`
+                                        : 'No annual-renewal spike; this month follows the base run-rate.'}
+                                </span>
+                            </div>
+                        )}
                     </div>
 
                     <div className="flex flex-col items-end gap-2">
@@ -95,7 +159,7 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                         {totalProjected > 0 && (
                             <div className="rounded-md bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 text-right">
                                 <p className="text-[10px] text-muted-foreground uppercase tracking-wide">12-month projected total</p>
-                                <p className="text-sm font-bold tabular-nums text-cyan-400">₹{totalProjected.toFixed(0)}</p>
+                                <p className="text-sm font-bold tabular-nums text-cyan-400">{formatINR(totalProjected)}</p>
                             </div>
                         )}
 
@@ -127,7 +191,7 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                                     className="rounded-md bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 text-right"
                                 >
                                     <p className="text-[10px] text-emerald-400/70 uppercase tracking-wide">Potential Savings</p>
-                                    <p className="text-sm font-bold tabular-nums text-emerald-400">Save ₹{Math.round(annualSavings).toLocaleString()}/yr</p>
+                                    <p className="text-sm font-bold tabular-nums text-emerald-400">Save {formatINR(annualSavings)}/yr</p>
                                 </motion.div>
                             )}
                         </AnimatePresence>
@@ -169,11 +233,11 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                                     tick={{ fill: 'hsl(215 20% 55%)', fontSize: 11, className: 'tabular-nums' }}
                                     axisLine={false}
                                     tickLine={false}
-                                    tickFormatter={(v: number) => `₹${v}`}
+                                    tickFormatter={(v: number) => formatINR(v)}
                                     width={55}
                                 />
 
-                                <Tooltip content={<BurnTooltip />} />
+                                <Tooltip content={<BurnTooltip data={data} subscriptions={subscriptions} monthlyRunRate={monthlyRunRate} />} />
 
                                 <Legend
                                     iconType="circle"

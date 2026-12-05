@@ -82,6 +82,7 @@ export default function AnalyticsPage() {
                         data={burnData}
                         currentMonth={currentMonthLabel}
                         annualSavings={annualSavings}
+                        subscriptions={subscriptions}
                     />
                 </div>
 

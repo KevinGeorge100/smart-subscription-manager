@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CreditCard, IndianRupee, BrainCircuit, CalendarClock } from 'lucide-react';
 import type { DashboardStats } from '@/types';
+import { formatINR } from '@/lib/finance-utils';
 
 interface StatsCardsProps {
     stats: DashboardStats | null;
@@ -11,15 +12,15 @@ interface StatsCardsProps {
 
 const cards = [
     {
-        label: 'Monthly Spend',
+        label: 'Monthly Run-Rate',
         key: 'totalMonthlySpend' as const,
         icon: IndianRupee,
-        format: (v: number) => `₹${v.toFixed(2)}`,
+        format: formatINR,
         color: 'text-blue-400',
         bg: 'bg-blue-400/10',
     },
     {
-        label: 'Active Subs',
+        label: 'Tracked Subscriptions',
         key: 'activeCount' as const,
         icon: CreditCard,
         format: (v: number) => String(v),
@@ -27,7 +28,7 @@ const cards = [
         bg: 'bg-emerald-400/10',
     },
     {
-        label: 'AI Detected',
+        label: 'Auto-Detected',
         key: 'aiDetectedCount' as const,
         icon: BrainCircuit,
         format: (v: number) => String(v),
@@ -35,7 +36,7 @@ const cards = [
         bg: 'bg-purple-400/10',
     },
     {
-        label: 'Upcoming',
+        label: 'Upcoming Renewals',
         key: 'upcomingRenewals' as const,
         icon: CalendarClock,
         format: (v: number) => String(v),

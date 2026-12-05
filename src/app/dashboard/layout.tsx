@@ -187,7 +187,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
                         onClick={() => setSidebarOpen(false)}
                     />
-                    <aside className="absolute left-0 top-0 h-full w-64 bg-sidebar border-r border-sidebar-border">
+                    <aside className="absolute left-0 top-0 flex h-full w-64 flex-col bg-sidebar border-r border-sidebar-border">
                         <div className="flex h-16 items-center justify-between px-6 border-b border-sidebar-border">
                             <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity" onClick={() => setSidebarOpen(false)}>
                                 <SubZeroLogo className="h-8 w-8" showWordmark wordmarkClassName="text-lg" />
@@ -196,12 +196,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => setSidebarOpen(false)}
-                                className="h-8 w-8"
+                                className="h-12 w-12"
                             >
                                 <X className="h-4 w-4" />
                             </Button>
                         </div>
-                        <nav className="space-y-1 px-3 py-4">
+                        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
                             {navItems.map((item) => (
                                 <Link
                                     key={item.label}
@@ -214,6 +214,49 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                                 </Link>
                             ))}
                         </nav>
+                        <div className="mt-auto border-t border-sidebar-border p-4">
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <button className="group flex min-h-12 w-full items-center gap-3 rounded-xl border border-transparent p-2 text-left outline-none transition-all hover:border-sidebar-border hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring">
+                                        <Avatar className="h-9 w-9 border border-sidebar-border transition-colors group-hover:border-primary/20">
+                                            <AvatarImage src={photoURL || ''} alt={displayName} className="object-cover" />
+                                            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">{avatarInitial}</AvatarFallback>
+                                        </Avatar>
+                                        <span className="min-w-0 flex-1">
+                                            {profileLoading ? <Skeleton className="mb-1 h-4 w-24" /> : <span className="block truncate text-sm font-semibold">{displayName}</span>}
+                                            <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
+                                        </span>
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent side="top" align="start" className="mb-2 w-56">
+                                    <DropdownMenuLabel className="font-normal">
+                                        <div className="flex flex-col space-y-1">
+                                            <p className="text-sm font-medium leading-none">{displayName}</p>
+                                            <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                                        </div>
+                                    </DropdownMenuLabel>
+                                    {profileError && <DropdownMenuItem onSelect={retryProfile} className="cursor-pointer text-destructive">Retry loading profile details</DropdownMenuItem>}
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem asChild className="cursor-pointer">
+                                        <Link href="/dashboard/settings?tab=profile" onClick={() => setSidebarOpen(false)}>
+                                            <UserCog className="mr-2 h-4 w-4" />
+                                            <span>Edit Profile</span>
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem asChild className="cursor-pointer">
+                                        <Link href="/dashboard/settings?tab=security" onClick={() => setSidebarOpen(false)}>
+                                            <Settings className="mr-2 h-4 w-4" />
+                                            <span>Account Settings</span>
+                                        </Link>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem onClick={() => { setSidebarOpen(false); handleSignOut(); }} className="cursor-pointer text-red-400 focus:text-red-400">
+                                        <LogOut className="mr-2 h-4 w-4" />
+                                        <span>Sign out</span>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
                     </aside>
                 </div>
             )}
@@ -225,56 +268,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="lg:hidden h-8 w-8"
+                        className="lg:hidden h-12 w-12"
+                        aria-label="Open navigation menu"
                         onClick={() => setSidebarOpen(true)}
                     >
                         <Menu className="h-5 w-5" />
                     </Button>
-                    <div className="flex items-center gap-3">
+                    <div className="ml-auto flex items-center gap-2">
                         <ThemeToggle />
                         <NotificationCenter />
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <button className="flex items-center gap-2 hover:opacity-80 transition-opacity focus:outline-none">
-                                    <span className="hidden sm:inline text-sm font-medium text-muted-foreground">
-                                        {profileLoading ? <Skeleton className="h-4 w-20" /> : displayName}
-                                    </span>
-                                    <Avatar className="h-8 w-8 border border-border/50">
-                                        <AvatarImage src={photoURL || ''} alt={displayName} className="object-cover" />
-                                        <AvatarFallback className="bg-primary/10 text-primary text-[10px] font-semibold">
-                                            {avatarInitial}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                </button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-56 mt-2">
-                                <DropdownMenuLabel className="font-normal lg:hidden">
-                                    <div className="flex flex-col space-y-1">
-                                        <p className="text-sm font-medium leading-none">{displayName}</p>
-                                        <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
-                                    </div>
-                                </DropdownMenuLabel>
-                                {profileError && <DropdownMenuItem onSelect={retryProfile} className="cursor-pointer text-destructive">Retry loading profile details</DropdownMenuItem>}
-                                <DropdownMenuSeparator className="lg:hidden" />
-                                <DropdownMenuItem asChild className="cursor-pointer">
-                                    <Link href="/dashboard/settings?tab=profile">
-                                        <UserCog className="mr-2 h-4 w-4" />
-                                        <span>Edit Profile</span>
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild className="cursor-pointer">
-                                    <Link href="/dashboard/settings?tab=security">
-                                        <Settings className="mr-2 h-4 w-4" />
-                                        <span>Account Settings</span>
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem onClick={handleSignOut} className="text-red-400 focus:text-red-400 cursor-pointer">
-                                    <LogOut className="mr-2 h-4 w-4" />
-                                    <span>Sign out</span>
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
                     </div>
                 </header>
 

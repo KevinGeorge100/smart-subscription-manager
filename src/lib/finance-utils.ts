@@ -10,6 +10,17 @@
 import type { BurnDataPoint, Subscription } from '@/types';
 import { addMonths, subMonths, format, isSameMonth } from 'date-fns';
 
+const INR_FORMATTER = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+});
+
+export function formatINR(amount: number): string {
+    return INR_FORMATTER.format(amount);
+}
+
 /**
  * Build five past run-rate context points plus a current-and-next-eleven-month
  * arithmetic outlook. Past values repeat today's tracked list and are estimates,

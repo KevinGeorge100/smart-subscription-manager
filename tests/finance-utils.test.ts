@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { toINR, calculateAnnualSavings, calculateOptimization, calculateSpendOutlook, EXCHANGE_RATES } from '../src/lib/finance-utils';
+import { toINR, formatINR, calculateAnnualSavings, calculateOptimization, calculateSpendOutlook, EXCHANGE_RATES } from '../src/lib/finance-utils';
 import type { Subscription } from '../src/types';
 
 describe('finance-utils: toINR', () => {
@@ -25,6 +25,13 @@ describe('finance-utils: toINR', () => {
 
     it('rounds results to 2 decimal places', () => {
         assert.equal(toINR(10.555, 'USD'), 876.07);
+    });
+});
+
+describe('finance-utils: formatINR', () => {
+    it('formats paise and lakhs with Indian comma grouping', () => {
+        assert.equal(formatINR(16833.64), '₹16,833.64');
+        assert.equal(formatINR(328419), '₹3,28,419');
     });
 });
 

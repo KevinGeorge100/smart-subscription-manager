@@ -109,12 +109,6 @@ export default function DashboardPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams]);
 
-    // Hydration guard
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
     // Modal state
     const [modalOpen, setModalOpen] = useState(false);
     const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
@@ -226,7 +220,7 @@ export default function DashboardPage() {
         () => (user && firestore ? doc(firestore, 'users', user.uid) : null),
         [user, firestore]
     );
-    const { data: userData, isLoading: profileLoading, error: profileError, retry: retryProfile } = useDoc<User>(userDocRef);
+    const { error: profileError, retry: retryProfile } = useDoc<User>(userDocRef);
 
     const filteredSubscriptions = useMemo(() => {
         let subs = [...subscriptions];
@@ -315,18 +309,9 @@ export default function DashboardPage() {
         <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">
-                        Welcome back, {mounted ? profileLoading ? <Skeleton className="inline-block h-6 w-24 align-middle" /> : (() => {
-                            const dbName = userData?.firstName;
-                            if (dbName) return dbName;
-                            const emailPrefix = user?.email?.split('@')[0] || '';
-                            const authName = user?.displayName;
-                            if (authName && authName !== emailPrefix) return authName.split(' ')[0];
-                            return 'User';
-                        })() : '...'}
-                    </h1>
+                    <h1 className="text-2xl font-bold tracking-tight">Recurring Ledger</h1>
                     <p className="text-sm text-muted-foreground mt-1">
-                        Here&apos;s your subscription overview. Stay in control.
+                        Tracked subscriptions, upcoming renewals, and your 12-month run-rate estimate.
                     </p>
                 </div>
                 <Button onClick={handleOpenNewModal} size="sm">
@@ -362,6 +347,7 @@ export default function DashboardPage() {
                             data={burnData}
                             currentMonth={currentMonthLabel}
                             annualSavings={annualSavings}
+                            subscriptions={subscriptions}
                         />
                         <SubscriptionTable
                             subscriptions={filteredSubscriptions}

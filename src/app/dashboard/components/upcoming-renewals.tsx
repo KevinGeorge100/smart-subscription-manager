@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { RetryError } from '@/components/retry-error';
+import { formatINR } from '@/lib/finance-utils';
 
 interface UpcomingRenewalsProps {
     subscriptions: Subscription[] | null;
@@ -88,7 +89,7 @@ export function UpcomingRenewals({ subscriptions, isLoading, error, onRetry }: U
                                         </p>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-sm font-semibold tabular-nums">₹{sub.amount.toFixed(2)}</p>
+                                        <p className="text-sm font-semibold tabular-nums">{formatINR(sub.amountInBaseCurrency ?? sub.amount)}</p>
                                         {daysLeft <= 3 ? (
                                             <Badge variant="outline" className="mt-1 border-amber-500/40 bg-amber-500/10 text-amber-300">
                                                 {daysLeft === 0 ? 'Due today' : `Due in ${daysLeft}d`}
