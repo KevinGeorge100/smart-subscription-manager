@@ -23,16 +23,16 @@ interface SyncButtonProps {
 
 const QUICK_STEPS = [
     'Reading emails...',
-    'Analysing with AI...',
-    'Saving results...',
+    'Extracting receipt details...',
+    'Updating the ledger...',
 ];
 
 const DEEP_STEPS = [
     'Fetching inbox...',
     'Reading emails...',
-    'Analysing with AI...',
+    'Extracting receipt details...',
     'Detecting subscriptions...',
-    'Saving results...',
+    'Updating the ledger...',
 ];
 
 export function SyncButton({
@@ -118,9 +118,8 @@ export function SyncButton({
             <Button
                 onClick={handleSync}
                 disabled={isPending}
-                size="sm"
                 variant={variant}
-                className="w-full"
+                className="min-h-12 w-full"
             >
                 {isPending ? (
                     <>

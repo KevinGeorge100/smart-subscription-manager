@@ -276,22 +276,21 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     </Button>
                     <div className="ml-auto flex items-center gap-2">
                         <ThemeToggle />
+                        <ErrorBoundary>
+                            <AIChat />
+                        </ErrorBoundary>
                         <NotificationCenter />
                     </div>
                 </header>
 
                 {/* Page Content */}
-                <main className="p-4 md:p-6 lg:p-8">
+                <main className="dashboard-canvas min-h-[calc(100vh-4rem)] p-4 md:p-6 lg:p-8">
                     <ErrorBoundary label="dashboard">
                         {children}
                     </ErrorBoundary>
                 </main>
             </div>
 
-            {/* ─── Floating AI Chat Bubble ─── */}
-            <ErrorBoundary>
-                <AIChat />
-            </ErrorBoundary>
         </div>
     );
 }

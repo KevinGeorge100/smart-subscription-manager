@@ -4,9 +4,9 @@
  * Subscription Spend Outlook — SubZero Dashboard Chart
  *
  * Series:
- *  – Run-rate estimate : solid blue — current tracked subscriptions shown across past/current months
- *  – Projected : dashed cyan — current month + next 11 months, using arithmetic estimates
- *  – Optimized : solid green [TOGGLE] — projected spend if all monthly subs
+ *  – Run-rate estimate : bone — current tracked subscriptions shown across past/current months
+ *  – Projected : dashed amber — current month + next 11 months, using arithmetic estimates
+ *  – Optimized : mint [TOGGLE] — projected spend if all monthly subs
  *                switch to yearly billing (20% saving model)
  *
  * The Optimized line fades in/out via Framer Motion AnimatePresence.
@@ -130,12 +130,12 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0, subscrip
     const peakRenewalNames = peakRenewals.slice(0, 3).map((sub) => sub.name).join(', ');
 
     return (
-        <Card id="spend-outlook" className="glass scroll-mt-24 border-border/80">
+                <Card id="spend-outlook" className="glass dashboard-card scroll-mt-24 border-border/80">
             <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-2 flex-wrap">
                     <div>
-                        <CardTitle className="text-lg font-semibold flex items-center gap-2">
-                            <span className="inline-block h-2 w-2 rounded-full bg-primary animate-pulse" />
+                        <CardTitle className="text-lg font-semibold tracking-tight flex items-center gap-2">
+                            <span className="inline-block h-2 w-2 rounded-full bg-[#1EE3A8]" />
                             Subscription Spend Outlook
                         </CardTitle>
                         <CardDescription className="mt-0.5 text-xs">
@@ -157,9 +157,9 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0, subscrip
                     <div className="flex flex-col items-end gap-2">
                         {/* Twelve monthly periods: current month plus the next eleven months. */}
                         {totalProjected > 0 && (
-                            <div className="rounded-md bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 text-right">
-                                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">12-month projected total</p>
-                                <p className="text-sm font-bold tabular-nums text-cyan-400">{formatINR(totalProjected)}</p>
+                            <div className="rounded-md border border-[#2E2E2E] bg-[#1C1C1C] px-3 py-1 text-right">
+                                <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">12-month estimate</p>
+                                <p className="text-sm font-bold tabular-nums text-[#F5F5F0]">{formatINR(totalProjected)}</p>
                             </div>
                         )}
 
@@ -188,10 +188,10 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0, subscrip
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -6 }}
                                     transition={{ duration: 0.3 }}
-                                    className="rounded-md bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 text-right"
+                                    className="rounded-md border border-[#2E2E2E] bg-[#1C1C1C] px-3 py-1 text-right"
                                 >
-                                    <p className="text-[10px] text-emerald-400/70 uppercase tracking-wide">Potential Savings</p>
-                                    <p className="text-sm font-bold tabular-nums text-emerald-400">Save {formatINR(annualSavings)}/yr</p>
+                                    <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">Potential savings</p>
+                                    <p className="text-sm font-bold tabular-nums text-[#1EE3A8]">Save {formatINR(annualSavings)}/yr</p>
                                 </motion.div>
                             )}
                         </AnimatePresence>
@@ -207,34 +207,34 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0, subscrip
                         </div>
                     ) : (
                         <ResponsiveContainer width="100%" height="100%">
-                            <ComposedChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                            <ComposedChart data={data} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
                                 <defs>
-                                    {/* Current subscription run-rate estimate — blue */}
+                                    {/* Current subscription run-rate estimate — bone */}
                                     <linearGradient id="gradRunRate" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="hsl(var(--chart-4))" stopOpacity={0.35} />
-                                        <stop offset="95%" stopColor="hsl(var(--chart-4))" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="hsl(var(--foreground))" stopOpacity={0.2} />
+                                        <stop offset="95%" stopColor="hsl(var(--foreground))" stopOpacity={0} />
                                     </linearGradient>
                                     {/* Projected — amber */}
                                     <linearGradient id="gradProjected" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="hsl(var(--chart-2))" stopOpacity={0.25} />
-                                        <stop offset="95%" stopColor="hsl(var(--chart-2))" stopOpacity={0} />
+                                        <stop offset="5%" stopColor="#F5A623" stopOpacity={0.2} />
+                                        <stop offset="95%" stopColor="#F5A623" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
 
-                                <CartesianGrid strokeDasharray="3 3" stroke="hsl(215 28% 16%)" vertical={false} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="hsl(0 0% 18%)" vertical={false} />
 
                                 <XAxis
                                     dataKey="month"
-                                    tick={{ fill: 'hsl(215 20% 55%)', fontSize: 11 }}
+                                    tick={{ fill: 'hsl(0 0% 65%)', fontSize: 11 }}
                                     axisLine={false}
                                     tickLine={false}
                                 />
                                 <YAxis
-                                    tick={{ fill: 'hsl(215 20% 55%)', fontSize: 11, className: 'tabular-nums' }}
+                                    tick={{ fill: 'hsl(0 0% 65%)', fontSize: 11, className: 'tabular-nums' }}
                                     axisLine={false}
                                     tickLine={false}
                                     tickFormatter={(v: number) => formatINR(v)}
-                                    width={55}
+                                    width={76}
                                 />
 
                                 <Tooltip content={<BurnTooltip data={data} subscriptions={subscriptions} monthlyRunRate={monthlyRunRate} />} />
@@ -253,22 +253,22 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0, subscrip
                                 {/* Today reference line */}
                                 <ReferenceLine
                                     x={currentMonth}
-                                    stroke="hsl(215 20% 40%)"
+                                    stroke="hsl(0 0% 45%)"
                                     strokeDasharray="4 4"
                                     label={{
                                         value: 'Today',
                                         position: 'insideTopRight',
-                                        fill: 'hsl(215 20% 55%)',
+                                        fill: 'hsl(0 0% 65%)',
                                         fontSize: 10,
                                     }}
                                 />
 
-                                {/* Current subscription run-rate, backfilled as an estimate — solid blue area */}
+                                {/* Current subscription run-rate, backfilled as an estimate — bone area */}
                                 <Area
                                     type="monotone"
                                     dataKey="runRateEstimate"
                                     name="runRateEstimate"
-                                    stroke="hsl(var(--chart-4))"
+                                    stroke="hsl(var(--foreground))"
                                     strokeWidth={2}
                                     fill="url(#gradRunRate)"
                                     connectNulls
@@ -276,12 +276,12 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0, subscrip
                                     activeDot={{ r: 4, strokeWidth: 0 }}
                                 />
 
-                                {/* Arithmetic spend estimate — dashed cyan area */}
+                                {/* Arithmetic spend estimate — dashed amber area */}
                                 <Area
                                     type="monotone"
                                     dataKey="projected"
                                     name="projected"
-                                    stroke="hsl(var(--chart-2))"
+                                    stroke="#F5A623"
                                     strokeWidth={2}
                                     strokeDasharray="5 3"
                                     fill="url(#gradProjected)"
@@ -290,17 +290,17 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0, subscrip
                                     activeDot={{ r: 4, strokeWidth: 0 }}
                                 />
 
-                                {/* Optimized path — green dashed line (Framer Motion fade) */}
+                                {/* Optimized path — mint dashed line (Framer Motion fade) */}
                                 {showOptimized && (
                                     <Line
                                         type="monotone"
                                         dataKey="optimized"
                                         name="optimized"
-                                        stroke="hsl(var(--chart-1))"
+                                        stroke="#1EE3A8"
                                         strokeWidth={2}
                                         strokeDasharray="6 3"
                                         dot={false}
-                                        activeDot={{ r: 4, strokeWidth: 0, fill: 'hsl(var(--chart-1))' }}
+                                        activeDot={{ r: 4, strokeWidth: 0, fill: '#1EE3A8' }}
                                         connectNulls
                                         isAnimationActive={true}
                                         animationDuration={600}

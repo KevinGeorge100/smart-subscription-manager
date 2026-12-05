@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * AIChat — "Ask SubZero" floating chat bubble
+ * AIChat — top-bar assistant trigger and subscription chat panel
  *
- * A fixed bottom-right chat interface that expands into a glassmorphic window.
+ * A compact top-bar trigger that opens a responsive assistant window.
  * Uses Framer Motion for open/close animations and a word-by-word typing effect.
  * Integrates with POST /api/chat (secured by Firebase ID token).
  */
@@ -246,7 +246,7 @@ export function AIChat() {
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.92, y: 20 }}
                         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                        className="fixed bottom-24 right-6 z-50 flex h-[520px] w-[360px] flex-col overflow-hidden rounded-2xl shadow-2xl"
+                        className="fixed bottom-4 left-4 right-4 z-50 flex h-[min(520px,calc(100dvh-6rem))] flex-col overflow-hidden rounded-2xl shadow-2xl sm:bottom-6 sm:left-auto sm:right-6 sm:w-[360px]"
                         style={{
                             background: 'rgba(15, 15, 25, 0.75)',
                             backdropFilter: 'blur(24px)',
@@ -284,7 +284,7 @@ export function AIChat() {
                                         </div>
                                         <p className="text-sm font-medium">Ask me anything</p>
                                         <p className="text-xs text-muted-foreground">
-                                            I know your subscriptions inside-out.
+                                            Ask about your tracked subscriptions.
                                         </p>
                                     </div>
                                     <div className="flex w-full flex-col gap-2">
@@ -353,18 +353,11 @@ export function AIChat() {
             {/* ── Floating Bubble ── */}
             <motion.button
                 onClick={() => setOpen((v) => !v)}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.95 }}
-                className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary shadow-lg shadow-primary/30 focus:outline-none"
+                whileTap={{ scale: 0.96 }}
+                aria-label={open ? 'Close SubZero assistant' : 'Open SubZero assistant'}
+                aria-expanded={open}
+                className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#2E2E2E] bg-[#1C1C1C] text-[#F5F5F0] transition-colors hover:border-[#3A3A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-                {/* Pulse ring */}
-                {!open && (
-                    <motion.span
-                        className="absolute inset-0 rounded-full bg-primary"
-                        animate={{ scale: [1, 1.35, 1.35], opacity: [0.5, 0, 0] }}
-                        transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
-                    />
-                )}
                 <AnimatePresence mode="wait">
                     {open ? (
                         <motion.span

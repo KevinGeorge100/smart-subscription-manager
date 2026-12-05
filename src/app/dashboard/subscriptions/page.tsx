@@ -52,12 +52,11 @@ export default function SubscriptionsPage() {
         <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Subscriptions</h1>
-                    <p className="text-sm text-muted-foreground mt-1">
-                        Manage all your active and upcoming subscriptions in one place.
-                    </p>
+                    <p className="mb-2 font-mono text-[10px] tracking-[0.16em] text-muted-foreground">ACCOUNT COMMITMENTS</p>
+                    <h1 className="text-3xl font-bold tracking-[-0.035em] text-foreground">Subscriptions</h1>
+                    <p className="mt-2 text-sm text-muted-foreground">Review, verify, and manage the recurring ledger.</p>
                 </div>
-                <Button onClick={handleOpenNewModal} size="sm">
+                <Button onClick={handleOpenNewModal} className="min-h-12 px-4">
                     <Plus className="mr-1.5 h-4 w-4" />
                     Add Subscription
                 </Button>

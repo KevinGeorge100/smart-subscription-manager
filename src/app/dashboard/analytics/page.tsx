@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RetryError } from '@/components/retry-error';
+import { formatINR } from '@/lib/finance-utils';
 
 const COLORS = [
     'hsl(var(--chart-1))',
@@ -35,8 +36,9 @@ export default function AnalyticsPage() {
 
     const pageHeading = (
         <div>
-            <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
-            <p className="text-sm text-muted-foreground mt-1">Subscription-based spending estimates and renewal context.</p>
+                    <p className="mb-2 font-mono text-[10px] tracking-[0.16em] text-muted-foreground">SPEND ANALYSIS</p>
+                    <h1 className="text-3xl font-bold tracking-[-0.035em] text-foreground">Analytics</h1>
+                    <p className="mt-2 text-sm text-muted-foreground">Estimated subscription run-rate and renewal timing.</p>
         </div>
     );
 
@@ -127,15 +129,15 @@ export default function AnalyticsPage() {
                 </Card>
 
                 {/* Savings Potential Card */}
-                <Card className="glass border-border/80 bg-gradient-to-br from-primary/5 to-purple-500/5">
+                <Card className="glass dashboard-card border-border/80">
                     <CardHeader>
-                        <CardTitle className="text-lg font-semibold">Optimization Insights</CardTitle>
-                        <CardDescription>How to reduce your monthly burn</CardDescription>
+                        <CardTitle className="text-lg font-semibold">Optimization potential</CardTitle>
+                        <CardDescription>Illustrative savings from eligible annual plans</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                        <div className="p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5">
-                            <p className="text-sm font-medium text-emerald-400">Annual Savings Potential</p>
-                            <p className="text-3xl font-bold text-emerald-500 mt-1">₹{annualSavings.toFixed(2)}</p>
+                        <div className="rounded-xl border border-[#2E2E2E] bg-[#1C1C1C] p-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+                            <p className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground">ANNUAL SAVINGS POTENTIAL</p>
+                            <p className="mt-1 text-3xl font-bold tabular-nums text-[#F5F5F0]">{formatINR(annualSavings)}</p>
                             <p className="text-xs text-muted-foreground mt-2">
                                 By switching eligible monthly plans to annual billing.
                             </p>
@@ -148,7 +150,7 @@ export default function AnalyticsPage() {
                                         <div className="w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
                                         <span>{cat.name}</span>
                                     </div>
-                                    <span className="font-semibold">₹{cat.value.toFixed(0)}/mo</span>
+                                    <span className="font-semibold tabular-nums">{formatINR(cat.value)}/mo</span>
                                 </div>
                             ))}
                         </div>

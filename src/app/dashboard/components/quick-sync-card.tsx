@@ -65,10 +65,10 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
     }
 
     return (
-        <Card className="glass border-border/80">
+        <Card className="glass dashboard-card border-border/80">
             <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg font-semibold">Quick Sync</CardTitle>
+                    <CardTitle className="text-lg font-semibold tracking-tight">Gmail Sync Vault</CardTitle>
                     {isConnected && (
                         <span className="text-xs text-muted-foreground">
                             {accounts.length} account{accounts.length > 1 ? 's' : ''} connected
@@ -77,8 +77,8 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
                 </div>
                 <CardDescription>
                     {isConnected
-                        ? 'Scanning all connected inboxes for subscriptions'
-                        : 'Connect Gmail to auto-detect subscriptions'}
+                        ? 'Read-only inbox scan for recurring receipts'
+                        : 'Link a read-only inbox to find subscription receipts'}
                 </CardDescription>
             </CardHeader>
 
@@ -95,8 +95,8 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
                 {/* No accounts — single connect prompt */}
                 {!isConnected && (
                     <div className="flex items-center gap-4 rounded-lg border border-dashed border-border/60 p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                            <Mail className="h-5 w-5 text-primary" />
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#2E2E2E] bg-[#1C1C1C]">
+                            <Mail className="h-5 w-5 text-[#8E8E93]" />
                         </div>
                         <div className="flex-1">
                             <p className="text-sm font-medium">Gmail</p>
@@ -104,7 +104,7 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
                                 Scan inbox for subscription receipts
                             </p>
                         </div>
-                        <Button variant="outline" size="sm" onClick={onConnectGmail} disabled={isConnectingGmail}>
+                        <Button variant="outline" className="min-h-12" onClick={onConnectGmail} disabled={isConnectingGmail}>
                             {isConnectingGmail ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
                             Connect
                             {!isConnectingGmail && <ExternalLink className="ml-1.5 h-3.5 w-3.5" />}
@@ -118,8 +118,8 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
                         key={account.id}
                         className="flex items-center gap-3 rounded-lg border border-border/80 bg-muted/30 px-3 py-2.5"
                     >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-500/10 flex-shrink-0">
-                            <Mail className="h-4 w-4 text-emerald-400" />
+                        <div className="flex h-8 w-8 items-center justify-center rounded-md border border-[#2E2E2E] bg-[#1C1C1C] flex-shrink-0">
+                            <Mail className="h-4 w-4 text-[#8E8E93]" />
                         </div>
                         <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium truncate">{account.email}</p>
@@ -134,7 +134,7 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 text-muted-foreground hover:text-destructive flex-shrink-0"
+                            className="h-12 w-12 text-muted-foreground hover:text-destructive flex-shrink-0"
                             onClick={() => handleDisconnect(account.id, account.email)}
                             disabled={isPending}
                             title={`Disconnect ${account.email}`}
@@ -146,7 +146,7 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
 
                 {/* Add another Gmail */}
                 {isConnected && (
-                    <Button variant="outline" size="sm" className="w-full" onClick={onConnectGmail} disabled={isConnectingGmail}>
+                    <Button variant="outline" className="min-h-12 w-full" onClick={onConnectGmail} disabled={isConnectingGmail}>
                         {isConnectingGmail ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
                         Add another Gmail
                     </Button>
@@ -166,7 +166,7 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
                             onSyncComplete={onAccountsChanged}
                             timeframe="730d" // ~24 months
                             variant="outline"
-                            label="Deep Scan (Last 24 Months)"
+                            label="Deep Scan · 24 Months"
                         />
                     </div>
                 )}

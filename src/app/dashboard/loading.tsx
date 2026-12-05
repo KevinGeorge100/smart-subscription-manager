@@ -18,13 +18,13 @@ export default function DashboardLoading() {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-12">
                 {[1, 2, 3, 4].map((i) => (
-                    <Card key={i} className="glass border-border/80">
-                        <CardHeader className="pb-2">
+                    <Card key={i} className={`glass border-border/80 ${i === 1 ? 'lg:col-span-4' : i === 4 ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
+                        <CardHeader className="p-4 pb-2 sm:p-6 sm:pb-2">
                             <Skeleton className="h-4 w-28" />
                         </CardHeader>
-                        <CardContent>
+                        <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
                             <Skeleton className="h-8 w-20 mb-1" />
                             <Skeleton className="h-3 w-32" />
                         </CardContent>
@@ -33,9 +33,9 @@ export default function DashboardLoading() {
             </div>
 
             {/* Main grid */}
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
                 {/* Left — chart + table */}
-                <div className="lg:col-span-2 space-y-6">
+                <div className="min-w-0 space-y-5 lg:col-span-8 lg:space-y-6">
                     <Card className="glass border-border/80">
                         <CardHeader>
                             <Skeleton className="h-5 w-36" />
@@ -54,7 +54,7 @@ export default function DashboardLoading() {
                 </div>
 
                 {/* Right sidebar */}
-                <div className="space-y-6">
+                <div className="min-w-0 space-y-5 lg:col-span-4 lg:space-y-6">
                     {[1, 2, 3].map((i) => (
                         <Card key={i} className="glass border-border/80">
                             <CardContent className="p-6 space-y-3">

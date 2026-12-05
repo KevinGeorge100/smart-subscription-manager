@@ -2,7 +2,6 @@
 
 import { useMemo } from 'react';
 import type { Subscription, DashboardStats } from '@/types';
-import { differenceInDays } from 'date-fns';
 
 export function useDashboardStats(subscriptions: Subscription[], isLoading: boolean) {
     return useMemo(() => {
@@ -20,8 +19,8 @@ export function useDashboardStats(subscriptions: Subscription[], isLoading: bool
             activeCount: subscriptions.length,
             aiDetectedCount: subscriptions.filter((s) => s.source === 'ai-detected').length,
             upcomingRenewals: subscriptions.filter((s) => {
-                const diff = differenceInDays(s.renewalDate, now);
-                return diff >= 0 && diff <= 7;
+                const millisecondsUntilRenewal = s.renewalDate.getTime() - now.getTime();
+                return millisecondsUntilRenewal >= 0 && millisecondsUntilRenewal <= 72 * 60 * 60 * 1000;
             }).length,
         } as DashboardStats;
     }, [subscriptions, isLoading]);

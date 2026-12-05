@@ -275,10 +275,9 @@ function SettingsContent() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-                <p className="text-sm text-muted-foreground mt-1">
-                    Manage your profile, account preferences, and security settings.
-                </p>
+                <p className="mb-2 font-mono text-[10px] tracking-[0.16em] text-muted-foreground">ACCOUNT CONTROL</p>
+                <h1 className="text-3xl font-bold tracking-[-0.035em] text-foreground">Settings</h1>
+                <p className="mt-2 text-sm text-muted-foreground">Profile, connected accounts, and security.</p>
             </div>
 
             {profileLoading && <div className="space-y-2" aria-label="Loading profile"><Skeleton className="h-12 w-full" /><Skeleton className="h-8 w-2/3" /></div>}
@@ -420,8 +419,8 @@ function SettingsContent() {
                                     {user?.providerData.map((provider) => (
                                         <div key={provider.providerId} className="flex items-center justify-between p-3 rounded-lg border border-border/30 bg-muted/10">
                                             <div className="flex items-center gap-3">
-                                                <div className="h-8 w-8 rounded-full bg-emerald-500/10 flex items-center justify-center">
-                                                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                                                <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[#2E2E2E] bg-[#1C1C1C]">
+                                                    <CheckCircle2 className="h-4 w-4 text-[#8E8E93]" />
                                                 </div>
                                                 <div>
                                                     <p className="text-sm font-medium capitalize">

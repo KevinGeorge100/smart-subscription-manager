@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Skull, AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ListChecks, AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { AIInsight } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { RetryError } from '@/components/retry-error';
@@ -33,8 +33,8 @@ export function KillListCard({ insights, isLoading, error, onRetry, hasSubscript
 
     if (error && onRetry) {
         return (
-            <Card className="glass border-border/80">
-                <CardHeader><CardTitle className="text-lg font-semibold">Review Flags</CardTitle></CardHeader>
+            <Card className="glass dashboard-card border-border/80">
+                <CardHeader><CardTitle className="font-mono text-[11px] tracking-[0.16em]">OPTIMIZATION QUEUE</CardTitle></CardHeader>
                 <CardContent><RetryError compact title="Review flags didn’t load" onRetry={onRetry} /></CardContent>
             </Card>
         );
@@ -42,17 +42,20 @@ export function KillListCard({ insights, isLoading, error, onRetry, hasSubscript
 
     if (isLoading || !mounted) {
         return (
-            <Card className="glass border-border/80 animate-pulse bg-muted/20 h-[300px]" />
+            <Card className="glass dashboard-card border-border/80 animate-pulse bg-muted/20 h-[300px]" />
         );
     }
 
     if (killSuggestions.length === 0) {
         return (
-            <Card className="glass border-border/80 border-emerald-500/20 bg-emerald-500/5">
+            <Card className="glass dashboard-card border-border/80">
                 <CardHeader className="pb-2">
                     <div className="flex items-center gap-2">
-                        <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-                        <CardTitle className="text-lg font-semibold text-emerald-400">No Flags for Review</CardTitle>
+                        <CheckCircle2 className="h-4 w-4 text-[#8E8E93]" />
+                        <div>
+                        <p className="mb-1 font-mono text-[10px] tracking-[0.16em] text-muted-foreground">OPTIMIZATION QUEUE</p>
+                        <CardTitle className="text-lg font-semibold text-foreground">No flags for review</CardTitle>
+                        </div>
                     </div>
                 </CardHeader>
                 <CardContent>
@@ -70,19 +73,20 @@ export function KillListCard({ insights, isLoading, error, onRetry, hasSubscript
     }
 
     return (
-        <Card className="glass border-border/80 border-red-500/20 bg-red-500/5">
+        <Card className="glass dashboard-card border-border/80">
             <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                        <div className="h-8 w-8 rounded-lg bg-red-500/10 flex items-center justify-center">
-                            <Skull className="h-5 w-5 text-red-500" />
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#2E2E2E] bg-[#1C1C1C]">
+                            <ListChecks className="h-4 w-4 text-[#8E8E93]" />
                         </div>
                         <div>
-                            <CardTitle className="text-lg font-semibold text-red-400">Flagged for Review</CardTitle>
-                            <CardDescription className="text-red-400/60">Potential overlaps in your tracked subscriptions</CardDescription>
+                            <p className="mb-1 font-mono text-[10px] tracking-[0.16em] text-muted-foreground">OPTIMIZATION QUEUE</p>
+                            <CardTitle className="text-lg font-semibold text-foreground">Flagged for Cancellation</CardTitle>
+                            <CardDescription>Potential overlaps in the recurring ledger</CardDescription>
                         </div>
                     </div>
-                    <Badge variant="outline" className="border-red-500/30 text-red-400 bg-red-500/5">
+                    <Badge variant="outline" className="border-[#2E2E2E] bg-[#1C1C1C] text-muted-foreground">
                         {killSuggestions.length} Flag{killSuggestions.length > 1 ? 's' : ''}
                     </Badge>
                 </div>
@@ -91,16 +95,16 @@ export function KillListCard({ insights, isLoading, error, onRetry, hasSubscript
                 {killSuggestions.map((suggestion, idx) => (
                     <div
                         key={idx}
-                        className="p-3 rounded-lg border border-red-500/10 bg-black/20 space-y-2 group hover:border-red-500/30 transition-colors"
+                        className="group space-y-2 rounded-lg border border-[#262626] bg-[#1C1C1C] p-3 transition-colors duration-150 hover:border-[#3A3A3A]"
                     >
                         <div className="flex items-start justify-between gap-2">
                             <p className="text-sm font-semibold tabular-nums">{formatCurrencyMentions(suggestion.title)}</p>
-                            <AlertTriangle className="h-4 w-4 text-orange-400 flex-shrink-0" />
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-[#F5A623]" />
                         </div>
                         <p className="text-xs text-muted-foreground leading-relaxed tabular-nums">
                             {formatCurrencyMentions(suggestion.summary)}
                         </p>
-                        <div className="flex items-center text-[10px] text-red-400 font-medium">
+                        <div className="flex items-center font-mono text-[10px] font-medium tracking-wider text-[#F5A623]">
                             <span>REVIEW SUGGESTED</span>
                             <ArrowRight className="h-3 w-3 ml-1 group-hover:translate-x-1 transition-transform" />
                         </div>

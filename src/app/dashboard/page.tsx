@@ -56,6 +56,7 @@ import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { differenceInHours } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import { RetryError } from '@/components/retry-error';
 import { trackEvent } from '@/lib/analytics';
 
@@ -157,6 +158,11 @@ export default function DashboardPage() {
             setGmailStatusLoading(false);
         }
     }, [user?.uid]);
+
+    const latestGmailSync = gmailAccounts
+        .map((account) => account.lastSyncedAt ? new Date(account.lastSyncedAt) : null)
+        .filter((date): date is Date => date instanceof Date && !Number.isNaN(date.getTime()))
+        .sort((a, b) => b.getTime() - a.getTime())[0];
 
     useEffect(() => {
         fetchGmailStatus();
@@ -309,15 +315,20 @@ export default function DashboardPage() {
         <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Recurring Ledger</h1>
-                    <p className="text-sm text-muted-foreground mt-1">
-                        Tracked subscriptions, upcoming renewals, and your 12-month run-rate estimate.
-                    </p>
+                    <p className="mb-2 font-mono text-[10px] tracking-[0.16em] text-muted-foreground">PERSONAL SUBSCRIPTION CONTROL</p>
+                    <h1 className="text-3xl font-bold tracking-[-0.035em] text-foreground sm:text-4xl">Recurring Ledger</h1>
+                    <p className="mt-2 text-sm text-muted-foreground">Commitments, renewal dates, and estimated run-rate.</p>
                 </div>
-                <Button onClick={handleOpenNewModal} size="sm">
-                    <Plus className="mr-1.5 h-4 w-4" />
-                    Add Subscription
-                </Button>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span className="inline-flex min-h-8 items-center gap-2 rounded-full border border-[#2E2E2E] bg-[#1C1C1C] px-3 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        <span className={`h-1.5 w-1.5 rounded-full ${gmailStatusLoading ? 'animate-pulse bg-[#8E8E93]' : gmailStatusError ? 'bg-[#FF5A5F]' : gmailAccounts.length ? 'bg-[#1EE3A8]' : 'bg-[#8E8E93]'}`} />
+                        {gmailStatusLoading ? 'Checking sync' : gmailStatusError ? 'Sync status unavailable' : latestGmailSync ? `Synced ${formatDistanceToNow(latestGmailSync, { addSuffix: true })}` : gmailAccounts.length ? 'Gmail connected' : 'Gmail not linked'}
+                    </span>
+                    <Button onClick={handleOpenNewModal} className="min-h-12 px-4">
+                        <Plus className="mr-1.5 h-4 w-4" />
+                        Add Subscription
+                    </Button>
+                </div>
             </div>
 
             {showFirstRunOnboarding && (
@@ -340,8 +351,8 @@ export default function DashboardPage() {
                 <StatsCards stats={stats} isLoading={isLoading} />
             )}
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <div className="lg:col-span-2 space-y-6">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
+                <div className="min-w-0 space-y-5 lg:col-span-8 lg:space-y-6">
                     {!subscriptionsError && <>
                         <FinancialPulse
                             data={burnData}
@@ -366,7 +377,7 @@ export default function DashboardPage() {
                         />
                     </>}
                 </div>
-                <div className="space-y-6">
+                <div className="min-w-0 space-y-5 lg:col-span-4 lg:space-y-6">
                     <QuickSyncCard
                         userId={user?.uid ?? ''}
                         accounts={gmailAccounts}

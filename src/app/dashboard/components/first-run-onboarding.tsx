@@ -36,7 +36,7 @@ export function FirstRunOnboarding({
     onDismiss,
 }: FirstRunOnboardingProps) {
     return (
-        <Card className="glass border-primary/20 bg-primary/[0.035]">
+        <Card className="glass dashboard-card border-border/80">
             <CardHeader className="pb-4">
                 <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1.5">
@@ -44,7 +44,7 @@ export function FirstRunOnboarding({
                         <CardTitle className="text-xl">Get your subscription picture in place</CardTitle>
                         <CardDescription>Start with Gmail or add one subscription to see your recurring spend.</CardDescription>
                     </div>
-                    <Button type="button" variant="ghost" size="icon" onClick={onDismiss} aria-label="Dismiss setup checklist" className="-mr-2 -mt-2 shrink-0 text-muted-foreground">
+                    <Button type="button" variant="ghost" size="icon" onClick={onDismiss} aria-label="Dismiss setup checklist" className="-mr-2 -mt-2 h-12 w-12 shrink-0 text-muted-foreground">
                         <X className="h-4 w-4" aria-hidden="true" />
                     </Button>
                 </div>
@@ -71,7 +71,7 @@ export function FirstRunOnboarding({
                         <ChecklistMark complete={hasReviewedSpendOutlook} />
                         <div>
                             <p className="text-sm font-medium">Review your 12-month spend outlook</p>
-                            <button type="button" onClick={onReviewSpendOutlook} className="mt-0.5 text-left text-xs text-primary underline-offset-4 hover:underline">
+                            <button type="button" onClick={onReviewSpendOutlook} className="mt-0.5 inline-flex min-h-12 items-center text-left text-xs text-primary underline-offset-4 hover:underline">
                                 See the run-rate estimate below
                             </button>
                         </div>
@@ -79,11 +79,11 @@ export function FirstRunOnboarding({
                 </ol>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
-                    <Button type="button" onClick={onConnectGmail} disabled={isConnectingGmail} className="sm:flex-1">
+                    <Button type="button" onClick={onConnectGmail} disabled={isConnectingGmail} className="min-h-12 sm:flex-1">
                         {isConnectingGmail ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : <Mail className="mr-2 h-4 w-4" aria-hidden="true" />}
                         {isConnectingGmail ? 'Connecting Gmail…' : 'Connect Gmail'}
                     </Button>
-                    <Button type="button" variant="outline" onClick={onAddManualSubscription} className="sm:flex-1">
+                    <Button type="button" variant="outline" onClick={onAddManualSubscription} className="min-h-12 sm:flex-1">
                         <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
                         Add Manual Subscription
                     </Button>
