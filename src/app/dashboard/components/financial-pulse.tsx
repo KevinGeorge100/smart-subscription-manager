@@ -58,7 +58,7 @@ function BurnTooltip({ active, payload, label }: {
                         : entry.name === 'projected'
                             ? 'Projected'
                             : 'Optimized'}
-                    : <span className="font-medium">₹{entry.value.toFixed(2)}</span>
+                    : <span className="font-medium tabular-nums">₹{entry.value.toFixed(2)}</span>
                 </p>
             ))}
         </div>
@@ -77,7 +77,7 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
     const totalProjected = data.reduce((sum, p) => sum + (p.projected ?? 0), 0);
 
     return (
-        <Card className="glass border-border/40">
+        <Card id="spend-outlook" className="glass scroll-mt-24 border-border/40">
             <CardHeader className="pb-2">
                 <div className="flex items-start justify-between gap-2 flex-wrap">
                     <div>
@@ -95,7 +95,7 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                         {totalProjected > 0 && (
                             <div className="rounded-md bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 text-right">
                                 <p className="text-[10px] text-muted-foreground uppercase tracking-wide">12-month projected total</p>
-                                <p className="text-sm font-bold text-cyan-400">₹{totalProjected.toFixed(0)}</p>
+                                <p className="text-sm font-bold tabular-nums text-cyan-400">₹{totalProjected.toFixed(0)}</p>
                             </div>
                         )}
 
@@ -127,7 +127,7 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                                     className="rounded-md bg-emerald-500/10 border border-emerald-500/25 px-3 py-1 text-right"
                                 >
                                     <p className="text-[10px] text-emerald-400/70 uppercase tracking-wide">Potential Savings</p>
-                                    <p className="text-sm font-bold text-emerald-400">Save ₹{Math.round(annualSavings).toLocaleString()}/yr</p>
+                                    <p className="text-sm font-bold tabular-nums text-emerald-400">Save ₹{Math.round(annualSavings).toLocaleString()}/yr</p>
                                 </motion.div>
                             )}
                         </AnimatePresence>
@@ -166,7 +166,7 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                                     tickLine={false}
                                 />
                                 <YAxis
-                                    tick={{ fill: 'hsl(215 20% 55%)', fontSize: 11 }}
+                                    tick={{ fill: 'hsl(215 20% 55%)', fontSize: 11, className: 'tabular-nums' }}
                                     axisLine={false}
                                     tickLine={false}
                                     tickFormatter={(v: number) => `₹${v}`}

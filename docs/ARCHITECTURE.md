@@ -2,7 +2,7 @@
 
 ## Productionization Status
 
-Sprints 1–4 are implemented on the current local `main` history: verified Gmail OAuth state, notification Firestore rules and server write validation; accurate subscription run-rate and privacy/pricing copy; dashboard loading, empty and retry states; Zod validation of Gemini receipt candidates; and optional PostHog/Sentry observability. Sprint 4 has not been pushed.
+Sprints 1–4 and the analytics ETL pipeline are merged to `main` and included in the current Vercel production deployment: verified Gmail OAuth state, notification Firestore rules and server write validation; accurate subscription run-rate and privacy/pricing copy; dashboard loading, empty and retry states; Zod validation of Gemini receipt candidates; privacy-safe PostHog/Sentry instrumentation; and the standalone Python/3NF SQL analytics pipeline.
 
 SubZero is a Next.js 15 App Router application hosted primarily on Vercel. Firebase Auth identifies users, Firestore stores their subscription and account records, Gmail supplies receipt candidates, and Genkit/Gemini extracts subscription details. Next.js routes and server actions handle privileged operations. A standalone Docker image provides an alternate runtime.
 

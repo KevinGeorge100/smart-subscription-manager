@@ -64,7 +64,7 @@ export function StatsCards({ stats, isLoading }: StatsCardsProps) {
                         {(isLoading || !stats || !mounted) ? (
                             <div className="h-8 w-24 rounded bg-muted/30 animate-pulse" />
                         ) : (
-                            <p className="text-2xl font-bold">{card.format(stats[card.key])}</p>
+                            <p className="text-2xl font-bold tabular-nums">{card.format(stats[card.key])}</p>
                         )}
                     </CardContent>
                 </Card>

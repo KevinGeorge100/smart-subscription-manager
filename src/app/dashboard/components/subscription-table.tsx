@@ -39,7 +39,7 @@ import {
 } from '@/components/ui/tooltip';
 import type { Subscription } from '@/types';
 import { CATEGORIES } from '@/types';
-import { format } from 'date-fns';
+import { differenceInCalendarDays, format } from 'date-fns';
 import { RetryError } from '@/components/retry-error';
 
 interface SubscriptionTableProps {
@@ -240,11 +240,21 @@ export function SubscriptionTable({
                                             ? format(sub.renewalDate, 'MMM d, yyyy')
                                             : 'N/A'}
                                     </p>
+                                    {sub.renewalDate instanceof Date && (() => {
+                                        const daysUntilRenewal = differenceInCalendarDays(sub.renewalDate, new Date());
+                                        if (daysUntilRenewal < 0 || daysUntilRenewal > 3) return null;
+                                        const dueLabel = daysUntilRenewal === 0 ? 'Due today' : `Due in ${daysUntilRenewal}d`;
+                                        return (
+                                            <Badge variant="outline" className="mt-1 border-amber-500/40 bg-amber-500/10 text-amber-300">
+                                                {dueLabel}
+                                            </Badge>
+                                        );
+                                    })()}
                                 </div>
 
                                 {/* Amount */}
                                 <div className="text-right shrink-0">
-                                    <p className="font-semibold text-sm">
+                                    <p className="font-semibold text-sm tabular-nums">
                                         ₹{sub.amount.toFixed(2)}
                                     </p>
                                     <p className="text-xs text-muted-foreground">

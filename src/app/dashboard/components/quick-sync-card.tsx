@@ -23,7 +23,6 @@ import { useTransition, useState, useEffect } from 'react';
 import { disconnectGmail } from '@/actions/gmail';
 import type { ConnectedEmail } from '@/actions/gmail';
 import { formatDistanceToNow } from 'date-fns';
-import { useUser } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RetryError } from '@/components/retry-error';
@@ -37,42 +36,17 @@ interface QuickSyncCardProps {
     onRetry?: () => void;
     autoSyncError?: boolean;
     onRetryAutoSync?: () => void;
+    onConnectGmail: () => void;
+    isConnectingGmail: boolean;
 }
 
-export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, error, onRetry, autoSyncError, onRetryAutoSync }: QuickSyncCardProps) {
-    const { user } = useUser();
+export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, error, onRetry, autoSyncError, onRetryAutoSync, onConnectGmail, isConnectingGmail }: QuickSyncCardProps) {
     const { toast } = useToast();
     const [isPending, startTransition] = useTransition();
-    const [isConnecting, setIsConnecting] = useState(false);
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
 
     const isConnected = accounts.length > 0;
-
-    async function handleConnect() {
-        if (!user || isConnecting) return;
-        setIsConnecting(true);
-        try {
-            const idToken = await user.getIdToken();
-            const response = await fetch('/api/gmail/connect', {
-                method: 'POST',
-                headers: { Authorization: `Bearer ${idToken}` },
-                cache: 'no-store',
-            });
-            const result = await response.json() as { url?: string; error?: string };
-            if (!response.ok || !result.url) {
-                throw new Error(result.error ?? 'Could not start Gmail connection. Please try again.');
-            }
-            window.location.assign(result.url);
-        } catch (error) {
-            toast({
-                title: 'Could not connect Gmail',
-                description: error instanceof Error ? error.message : 'Please try again.',
-                variant: 'destructive',
-            });
-            setIsConnecting(false);
-        }
-    }
 
     function handleDisconnect(accountId: string, email: string) {
         startTransition(async () => {
@@ -130,10 +104,10 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
                                 Scan inbox for subscription receipts
                             </p>
                         </div>
-                        <Button variant="outline" size="sm" onClick={handleConnect} disabled={isConnecting}>
-                            {isConnecting ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
+                        <Button variant="outline" size="sm" onClick={onConnectGmail} disabled={isConnectingGmail}>
+                            {isConnectingGmail ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
                             Connect
-                            {!isConnecting && <ExternalLink className="ml-1.5 h-3.5 w-3.5" />}
+                            {!isConnectingGmail && <ExternalLink className="ml-1.5 h-3.5 w-3.5" />}
                         </Button>
                     </div>
                 )}
@@ -172,8 +146,8 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, 
 
                 {/* Add another Gmail */}
                 {isConnected && (
-                    <Button variant="outline" size="sm" className="w-full" onClick={handleConnect} disabled={isConnecting}>
-                        {isConnecting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
+                    <Button variant="outline" size="sm" className="w-full" onClick={onConnectGmail} disabled={isConnectingGmail}>
+                        {isConnectingGmail ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <PlusCircle className="mr-2 h-4 w-4" />}
                         Add another Gmail
                     </Button>
                 )}

@@ -15,6 +15,7 @@ import { useAnalytics } from '@/hooks/use-analytics';
 import { useAIInsights } from '@/hooks/use-ai-insights';
 
 import { StatsCards } from './components/stats-cards';
+import { FirstRunOnboarding } from './components/first-run-onboarding';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -117,6 +118,27 @@ export default function DashboardPage() {
     // Modal state
     const [modalOpen, setModalOpen] = useState(false);
     const [editingSubscription, setEditingSubscription] = useState<Subscription | null>(null);
+    const [onboardingPreferenceLoadedFor, setOnboardingPreferenceLoadedFor] = useState<string | null>(null);
+    const [dismissedOnboardingForUid, setDismissedOnboardingForUid] = useState<string | null>(null);
+    const [hasReviewedSpendOutlook, setHasReviewedSpendOutlook] = useState(false);
+
+    useEffect(() => {
+        if (!user?.uid) {
+            setOnboardingPreferenceLoadedFor(null);
+            setDismissedOnboardingForUid(null);
+            return;
+        }
+
+        const storageKey = `subzero:onboarding-dismissed:${user.uid}`;
+        let dismissed = false;
+        try {
+            dismissed = window.localStorage.getItem(storageKey) === 'true';
+        } catch {
+            // If storage is unavailable, keep onboarding visible for this session.
+        }
+        setDismissedOnboardingForUid(dismissed ? user.uid : null);
+        setOnboardingPreferenceLoadedFor(user.uid);
+    }, [user?.uid]);
 
     // Gmail connection
     const [gmailAccounts, setGmailAccounts] = useState<ConnectedEmail[]>([]);
@@ -229,6 +251,59 @@ export default function DashboardPage() {
         setModalOpen(true);
     };
 
+    const isConnectingGmailRef = useRef(false);
+    const [isConnectingGmail, setIsConnectingGmail] = useState(false);
+    const handleConnectGmail = useCallback(async () => {
+        if (!user || isConnectingGmailRef.current) return;
+        isConnectingGmailRef.current = true;
+        setIsConnectingGmail(true);
+        try {
+            const idToken = await user.getIdToken();
+            const response = await fetch('/api/gmail/connect', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${idToken}` },
+                cache: 'no-store',
+            });
+            const result = await response.json() as { url?: string; error?: string };
+            if (!response.ok || !result.url) {
+                throw new Error(result.error ?? 'Could not start Gmail connection. Please try again.');
+            }
+            window.location.assign(result.url);
+        } catch (error) {
+            toast({
+                title: 'Could not connect Gmail',
+                description: error instanceof Error ? error.message : 'Please try again.',
+                variant: 'destructive',
+            });
+            isConnectingGmailRef.current = false;
+            setIsConnectingGmail(false);
+        }
+    }, [user, toast]);
+
+    const dismissFirstRunOnboarding = () => {
+        if (!user?.uid) return;
+        try {
+            window.localStorage.setItem(`subzero:onboarding-dismissed:${user.uid}`, 'true');
+        } catch {
+            // Keep the dismissal for this session if persistent storage is unavailable.
+        }
+        setDismissedOnboardingForUid(user.uid);
+    };
+
+    const reviewSpendOutlook = () => {
+        setHasReviewedSpendOutlook(true);
+        document.getElementById('spend-outlook')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    const showFirstRunOnboarding = Boolean(
+        user?.uid &&
+        onboardingPreferenceLoadedFor === user.uid &&
+        dismissedOnboardingForUid !== user.uid &&
+        !isLoading &&
+        !subscriptionsError &&
+        subscriptions.length === 0
+    );
+
     const onFormSubmit = async (data: SubscriptionFormData) => {
         const saved = await handleAdd(data, editingSubscription);
         if (!saved) return;
@@ -259,6 +334,18 @@ export default function DashboardPage() {
                     Add Subscription
                 </Button>
             </div>
+
+            {showFirstRunOnboarding && (
+                <FirstRunOnboarding
+                    gmailConnected={gmailAccounts.length > 0}
+                    isConnectingGmail={isConnectingGmail}
+                    hasReviewedSpendOutlook={hasReviewedSpendOutlook}
+                    onConnectGmail={handleConnectGmail}
+                    onAddManualSubscription={handleOpenNewModal}
+                    onReviewSpendOutlook={reviewSpendOutlook}
+                    onDismiss={dismissFirstRunOnboarding}
+                />
+            )}
 
             {profileError && <RetryError compact title="Profile details didn’t load" message="Your dashboard is available, but your saved profile could not be checked." onRetry={retryProfile} />}
 
@@ -297,6 +384,8 @@ export default function DashboardPage() {
                     <QuickSyncCard
                         userId={user?.uid ?? ''}
                         accounts={gmailAccounts}
+                        onConnectGmail={handleConnectGmail}
+                        isConnectingGmail={isConnectingGmail}
                         onAccountsChanged={() => { setAutoSyncError(false); void fetchGmailStatus(); }}
                         isLoading={gmailStatusLoading}
                         error={gmailStatusError}

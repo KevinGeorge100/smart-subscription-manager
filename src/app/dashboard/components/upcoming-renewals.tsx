@@ -2,10 +2,10 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CalendarClock } from 'lucide-react';
-import { format, differenceInDays, isBefore, addDays } from 'date-fns';
+import { differenceInCalendarDays, format, startOfDay } from 'date-fns';
 import type { Subscription } from '@/types';
-import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { RetryError } from '@/components/retry-error';
 
@@ -44,13 +44,13 @@ export function UpcomingRenewals({ subscriptions, isLoading, error, onRetry }: U
         );
     }
 
-    const now = new Date();
-    const sevenDaysOut = addDays(now, 7);
+    const today = startOfDay(new Date());
 
     const upcoming = (subscriptions ?? [])
         .filter((sub) => {
             if (!(sub.renewalDate instanceof Date)) return false;
-            return !isBefore(sub.renewalDate, now) && isBefore(sub.renewalDate, sevenDaysOut);
+            const daysUntilRenewal = differenceInCalendarDays(sub.renewalDate, today);
+            return daysUntilRenewal >= 0 && daysUntilRenewal <= 7;
         })
         .sort((a, b) => a.renewalDate.getTime() - b.renewalDate.getTime());
 
@@ -75,7 +75,7 @@ export function UpcomingRenewals({ subscriptions, isLoading, error, onRetry }: U
                 ) : (
                     <div className="space-y-2">
                         {upcoming.map((sub) => {
-                            const daysLeft = differenceInDays(sub.renewalDate, now);
+                            const daysLeft = differenceInCalendarDays(sub.renewalDate, today);
                             return (
                                 <div
                                     key={sub.id}
@@ -88,15 +88,14 @@ export function UpcomingRenewals({ subscriptions, isLoading, error, onRetry }: U
                                         </p>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-sm font-semibold">₹{sub.amount.toFixed(2)}</p>
-                                        <p
-                                            className={cn(
-                                                'text-xs',
-                                                daysLeft <= 1 ? 'text-destructive' : 'text-amber-400'
-                                            )}
-                                        >
-                                            {daysLeft === 0 ? 'Today' : `${daysLeft}d left`}
-                                        </p>
+                                        <p className="text-sm font-semibold tabular-nums">₹{sub.amount.toFixed(2)}</p>
+                                        {daysLeft <= 3 ? (
+                                            <Badge variant="outline" className="mt-1 border-amber-500/40 bg-amber-500/10 text-amber-300">
+                                                {daysLeft === 0 ? 'Due today' : `Due in ${daysLeft}d`}
+                                            </Badge>
+                                        ) : (
+                                            <p className="text-xs text-muted-foreground">{daysLeft}d left</p>
+                                        )}
                                     </div>
                                 </div>
                             );
