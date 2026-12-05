@@ -55,16 +55,17 @@ import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { differenceInHours } from 'date-fns';
+import { RetryError } from '@/components/retry-error';
 
 export default function DashboardPage() {
     const { user } = useUser();
     const firestore = useFirestore();
 
     // Shared Hooks
-    const { subscriptions, isLoading, handleAdd, handleDelete, handleVerify } = useSubscriptions();
+    const { subscriptions, isLoading, error: subscriptionsError, retry: retrySubscriptions, handleAdd, handleDelete, handleVerify } = useSubscriptions();
     const stats = useDashboardStats(subscriptions, isLoading);
     const { burnData, currentMonthLabel, annualSavings } = useAnalytics(subscriptions);
-    const { insights, isLoading: isAIAnalysisLoading } = useAIInsights(subscriptions);
+    const { insights, isLoading: isAIAnalysisLoading, error: insightsError, retry: retryInsights } = useAIInsights(subscriptions);
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -111,10 +112,26 @@ export default function DashboardPage() {
 
     // Gmail connection
     const [gmailAccounts, setGmailAccounts] = useState<ConnectedEmail[]>([]);
+    const [gmailStatusLoading, setGmailStatusLoading] = useState(true);
+    const [gmailStatusError, setGmailStatusError] = useState<Error | null>(null);
+    const [autoSyncError, setAutoSyncError] = useState(false);
     const fetchGmailStatus = useCallback(async () => {
-        if (!user?.uid) return;
-        const { accounts } = await getGmailConnectionStatus(user.uid);
-        setGmailAccounts(accounts);
+        if (!user?.uid) {
+            setGmailStatusLoading(false);
+            return;
+        }
+        setGmailStatusLoading(true);
+        setGmailStatusError(null);
+        try {
+            const result = await getGmailConnectionStatus(user.uid);
+            if (result.error) throw new Error(result.error);
+            setGmailAccounts(result.accounts);
+        } catch {
+            setGmailAccounts([]);
+            setGmailStatusError(new Error('Could not check connected Gmail accounts.'));
+        } finally {
+            setGmailStatusLoading(false);
+        }
     }, [user?.uid]);
 
     useEffect(() => {
@@ -123,9 +140,34 @@ export default function DashboardPage() {
 
     const isSyncingRef = useRef(false);
 
+    const runAutoSync = useCallback(async () => {
+        if (!user?.uid || isSyncingRef.current) return;
+        isSyncingRef.current = true;
+        setAutoSyncError(false);
+        try {
+            const result = await syncSubscriptions(user.uid);
+            if (!result.success) throw new Error(result.error ?? 'Gmail scan failed.');
+            toast({
+                title: 'Subscriptions refreshed',
+                description: result.added ? `Found ${result.added} new subscriptions.` : 'No new subscriptions were found.',
+            });
+            await fetchGmailStatus();
+        } catch (error) {
+            console.error('Auto-sync error:', error);
+            setAutoSyncError(true);
+            toast({
+                title: 'Automatic sync failed',
+                description: 'Your subscriptions are unchanged. Retry the scan from this dashboard.',
+                variant: 'destructive',
+            });
+        } finally {
+            isSyncingRef.current = false;
+        }
+    }, [user?.uid, toast, fetchGmailStatus]);
+
     // Auto-sync logic
     useEffect(() => {
-        if (gmailAccounts.length === 0 || !user?.uid) return;
+        if (gmailStatusLoading || gmailStatusError || gmailAccounts.length === 0 || !user?.uid) return;
         if (isSyncingRef.current) return;
 
         // Find the most recent sync across all accounts
@@ -138,28 +180,13 @@ export default function DashboardPage() {
 
         if (hoursSinceSync >= 24) {
             // Auto-sync triggered (last sync was >= 24h ago)
-            isSyncingRef.current = true;
-
             toast({
                 title: "🔄 Auto-Syncing",
                 description: "Updating your subscriptions from Gmail...",
             });
-
-            syncSubscriptions(user.uid).then((res) => {
-                isSyncingRef.current = false;
-                if (res.success) {
-                    toast({
-                        title: "✅ Data Refreshed",
-                        description: `Found ${res.added} new subscriptions.`,
-                    });
-                    fetchGmailStatus();
-                }
-            }).catch((err) => {
-                console.error('Auto-sync error:', err);
-                isSyncingRef.current = false;
-            });
+            void runAutoSync();
         }
-    }, [gmailAccounts, user?.uid, toast, fetchGmailStatus]);
+    }, [gmailAccounts, gmailStatusLoading, gmailStatusError, user?.uid, toast, runAutoSync]);
 
     // Filter state (for preview table)
     const [searchTerm, setSearchTerm] = useState('');
@@ -169,7 +196,7 @@ export default function DashboardPage() {
         () => (user && firestore ? doc(firestore, 'users', user.uid) : null),
         [user, firestore]
     );
-    const { data: userData } = useDoc<User>(userDocRef);
+    const { data: userData, isLoading: profileLoading, error: profileError, retry: retryProfile } = useDoc<User>(userDocRef);
 
     const filteredSubscriptions = useMemo(() => {
         let subs = [...subscriptions];
@@ -206,7 +233,7 @@ export default function DashboardPage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">
-                        Welcome back, {mounted ? (() => {
+                        Welcome back, {mounted ? profileLoading ? <Skeleton className="inline-block h-6 w-24 align-middle" /> : (() => {
                             const dbName = userData?.firstName;
                             if (dbName) return dbName;
                             const emailPrefix = user?.email?.split('@')[0] || '';
@@ -225,36 +252,52 @@ export default function DashboardPage() {
                 </Button>
             </div>
 
-            <StatsCards stats={stats} isLoading={isLoading} />
+            {profileError && <RetryError compact title="Profile details didn’t load" message="Your dashboard is available, but your saved profile could not be checked." onRetry={retryProfile} />}
+
+            {subscriptionsError ? (
+                <RetryError title="Dashboard subscriptions didn’t load" message="Your spending totals and renewal list are unavailable until the subscription data can be reached." onRetry={retrySubscriptions} />
+            ) : (
+                <StatsCards stats={stats} isLoading={isLoading} />
+            )}
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <div className="lg:col-span-2 space-y-6">
-                    <FinancialPulse
-                        data={burnData}
-                        currentMonth={currentMonthLabel}
-                        annualSavings={annualSavings}
-                    />
-                    <SubscriptionTable
-                        subscriptions={filteredSubscriptions}
-                        isLoading={isLoading}
-                        searchTerm={searchTerm}
-                        onSearchChange={setSearchTerm}
-                        filterCategory={filterCategory}
-                        onCategoryChange={setFilterCategory}
-                        onEdit={handleEdit}
-                        onDelete={handleDelete}
-                        onVerify={handleVerify}
-                        isCompact={true}
-                    />
+                    {!subscriptionsError && <>
+                        <FinancialPulse
+                            data={burnData}
+                            currentMonth={currentMonthLabel}
+                            annualSavings={annualSavings}
+                        />
+                        <SubscriptionTable
+                            subscriptions={filteredSubscriptions}
+                            isLoading={isLoading}
+                            error={subscriptionsError}
+                            onRetry={retrySubscriptions}
+                            onAdd={handleOpenNewModal}
+                            searchTerm={searchTerm}
+                            onSearchChange={setSearchTerm}
+                            filterCategory={filterCategory}
+                            onCategoryChange={setFilterCategory}
+                            onEdit={handleEdit}
+                            onDelete={handleDelete}
+                            onVerify={handleVerify}
+                            isCompact={true}
+                        />
+                    </>}
                 </div>
                 <div className="space-y-6">
                     <QuickSyncCard
                         userId={user?.uid ?? ''}
                         accounts={gmailAccounts}
-                        onAccountsChanged={fetchGmailStatus}
+                        onAccountsChanged={() => { setAutoSyncError(false); void fetchGmailStatus(); }}
+                        isLoading={gmailStatusLoading}
+                        error={gmailStatusError}
+                        onRetry={fetchGmailStatus}
+                        autoSyncError={autoSyncError}
+                        onRetryAutoSync={runAutoSync}
                     />
-                    <KillListCard insights={insights} isLoading={isAIAnalysisLoading} />
-                    <UpcomingRenewals subscriptions={subscriptions} isLoading={isLoading} />
+                    {!subscriptionsError && <KillListCard insights={insights} isLoading={isAIAnalysisLoading} error={insightsError} onRetry={retryInsights} hasSubscriptions={subscriptions.length > 0} />}
+                    <UpcomingRenewals subscriptions={subscriptions} isLoading={isLoading} error={subscriptionsError} onRetry={retrySubscriptions} />
                 </div>
             </div>
 

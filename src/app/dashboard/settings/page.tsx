@@ -43,6 +43,9 @@ import { updateNotificationSettings, updateProfile, deleteAccount } from '@/acti
 import { useToast } from '@/hooks/use-toast';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { RetryError } from '@/components/retry-error';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 function SettingsContent() {
     const { user } = useUser();
@@ -66,7 +69,7 @@ function SettingsContent() {
         () => (user && firestore ? doc(firestore, 'users', user.uid) : null),
         [user, firestore]
     );
-    const { data: userData } = useDoc<UserType>(userDocRef);
+    const { data: userData, isLoading: profileLoading, error: profileError, retry: retryProfile } = useDoc<UserType>(userDocRef);
 
     // ── Profile state ─────────────────────────────────────────────────────────
     const [firstName, setFirstName] = useState('');
@@ -277,6 +280,17 @@ function SettingsContent() {
                     Manage your profile, account preferences, and security settings.
                 </p>
             </div>
+
+            {profileLoading && <div className="space-y-2" aria-label="Loading profile"><Skeleton className="h-12 w-full" /><Skeleton className="h-8 w-2/3" /></div>}
+            {profileError && <RetryError title="Profile settings didn’t load" message="Your saved settings could not be read. Retry before making changes." onRetry={retryProfile} />}
+            {!profileLoading && !profileError && !userData && (
+                <Alert>
+                    <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <span>Your profile record is empty. Add your name in Profile settings to finish setting up your account.</span>
+                        <Button size="sm" variant="outline" onClick={() => setActiveTab('profile')}>Open profile</Button>
+                    </AlertDescription>
+                </Alert>
+            )}
 
             <Tabs 
                 value={activeTab} 

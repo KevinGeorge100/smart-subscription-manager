@@ -4,10 +4,12 @@ import { useMemo, useCallback } from 'react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection, updateDoc, query, orderBy, limit, Timestamp } from 'firebase/firestore';
 import type { Notification } from '@/types';
+import { useToast } from '@/hooks/use-toast';
 
 export function useNotifications() {
-    const { user } = useUser();
+    const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
+    const { toast } = useToast();
 
     const notificationsQuery = useMemoFirebase(
         () => (user && firestore
@@ -20,7 +22,7 @@ export function useNotifications() {
         [user, firestore]
     );
 
-    const { data: notifications, isLoading } = useCollection<Notification>(notificationsQuery);
+    const { data: notifications, isLoading, error, retry } = useCollection<Notification>(notificationsQuery);
 
     const unreadCount = useMemo(() => {
         if (!notifications) return 0;
@@ -34,8 +36,9 @@ export function useNotifications() {
             await updateDoc(ref, { read: true });
         } catch (error) {
             console.error('Failed to mark notification as read:', error);
+            toast({ title: 'Could not update notification', description: 'Please try again.', variant: 'destructive' });
         }
-    }, [user, firestore]);
+    }, [user, firestore, toast]);
 
     const markAllAsRead = useCallback(async () => {
         if (!user || !firestore || !notifications) return;
@@ -47,12 +50,15 @@ export function useNotifications() {
             }));
         } catch (error) {
             console.error('Failed to mark all as read:', error);
+            toast({ title: 'Could not update notifications', description: 'Please try again.', variant: 'destructive' });
         }
-    }, [user, firestore, notifications]);
+    }, [user, firestore, notifications, toast]);
 
     return {
         notifications,
-        isLoading,
+        isLoading: isUserLoading || isLoading,
+        error,
+        retry,
         unreadCount,
         markAsRead,
         markAllAsRead

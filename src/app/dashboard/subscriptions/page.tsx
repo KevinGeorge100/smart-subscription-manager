@@ -9,7 +9,7 @@ import { Plus } from 'lucide-react';
 import type { Subscription, SubscriptionFormData } from '@/types';
 
 export default function SubscriptionsPage() {
-    const { subscriptions, isLoading, handleAdd, handleDelete, handleVerify } = useSubscriptions();
+    const { subscriptions, isLoading, error, retry, handleAdd, handleDelete, handleVerify } = useSubscriptions();
 
     // Modal state
     const [modalOpen, setModalOpen] = useState(false);
@@ -66,6 +66,8 @@ export default function SubscriptionsPage() {
             <SubscriptionTable
                 subscriptions={filteredSubscriptions}
                 isLoading={isLoading}
+                error={error}
+                onRetry={retry}
                 searchTerm={searchTerm}
                 onSearchChange={setSearchTerm}
                 filterCategory={filterCategory}
@@ -73,6 +75,7 @@ export default function SubscriptionsPage() {
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 onVerify={handleVerify}
+                onAdd={handleOpenNewModal}
                 isCompact={false}
             />
 

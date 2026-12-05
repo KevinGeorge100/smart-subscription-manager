@@ -17,7 +17,7 @@ export function useSubscriptions() {
         () => (user && firestore ? collection(firestore, 'users', user.uid, 'subscriptions') : null),
         [user, firestore]
     );
-    const { data: rawSubscriptions, isLoading } = useCollection<Subscription>(subscriptionsQuery);
+    const { data: rawSubscriptions, isLoading, error, retry } = useCollection<Subscription>(subscriptionsQuery);
 
     const processedSubscriptions: Subscription[] = useMemo(() => {
         if (!rawSubscriptions) return [];
@@ -131,6 +131,8 @@ export function useSubscriptions() {
     return {
         subscriptions: optimisticSubs,
         isLoading,
+        error,
+        retry,
         handleAdd,
         handleDelete,
         handleVerify,

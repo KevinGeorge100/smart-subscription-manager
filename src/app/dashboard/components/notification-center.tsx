@@ -10,6 +10,9 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import type { NotificationType } from '@/types';
+import Link from 'next/link';
+import { Skeleton } from '@/components/ui/skeleton';
+import { RetryError } from '@/components/retry-error';
 
 const getIcon = (type: NotificationType) => {
     switch (type) {
@@ -21,7 +24,7 @@ const getIcon = (type: NotificationType) => {
 };
 
 export function NotificationCenter() {
-    const { notifications, unreadCount, markAsRead, markAllAsRead, isLoading } = useNotifications();
+    const { notifications, unreadCount, markAsRead, markAllAsRead, isLoading, error, retry } = useNotifications();
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
 
@@ -53,9 +56,12 @@ export function NotificationCenter() {
 
                 <ScrollArea className="h-[400px]">
                     {isLoading ? (
-                        <div className="p-8 text-center space-y-3">
-                            <div className="flex justify-center"><Bell className="h-8 w-8 text-muted/20 animate-pulse" /></div>
-                            <p className="text-xs text-muted-foreground">Syncing alerts...</p>
+                        <div className="space-y-3 p-4" aria-label="Loading notifications">
+                            {[1, 2, 3].map((item) => <Skeleton key={item} className="h-14 w-full" />)}
+                        </div>
+                    ) : error ? (
+                        <div className="p-4">
+                            <RetryError compact title="Notifications didn’t load" onRetry={retry} />
                         </div>
                     ) : notifications && notifications.length > 0 ? (
                         <div className="flex flex-col">
@@ -93,9 +99,13 @@ export function NotificationCenter() {
                             ))}
                         </div>
                     ) : (
-                        <div className="p-12 text-center space-y-3 opacity-60">
-                            <div className="flex justify-center"><Check className="h-8 w-8 text-muted-foreground/20" /></div>
-                            <p className="text-xs text-muted-foreground italic">No new notifications</p>
+                        <div className="space-y-3 p-8 text-center">
+                            <div className="flex justify-center"><Check className="h-8 w-8 text-muted-foreground/40" /></div>
+                            <p className="text-sm font-medium">No notifications yet</p>
+                            <p className="text-xs text-muted-foreground">Renewal reminders will appear here when they’re available.</p>
+                            <Button asChild size="sm" variant="outline">
+                                <Link href="/dashboard/subscriptions">View subscriptions</Link>
+                            </Button>
                         </div>
                     )}
                 </ScrollArea>

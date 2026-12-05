@@ -5,17 +5,32 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Skull, AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { AIInsight } from '@/types';
 import { Badge } from '@/components/ui/badge';
+import { RetryError } from '@/components/retry-error';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 interface KillListCardProps {
     insights: AIInsight[];
     isLoading?: boolean;
+    error?: Error | null;
+    onRetry?: () => void;
+    hasSubscriptions?: boolean;
 }
 
-export function KillListCard({ insights, isLoading }: KillListCardProps) {
+export function KillListCard({ insights, isLoading, error, onRetry, hasSubscriptions = true }: KillListCardProps) {
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
 
     const killSuggestions = insights.filter(i => i.type === 'kill');
+
+    if (error && onRetry) {
+        return (
+            <Card className="glass border-border/40">
+                <CardHeader><CardTitle className="text-lg font-semibold">Spending insights</CardTitle></CardHeader>
+                <CardContent><RetryError compact title="Insights didn’t load" onRetry={onRetry} /></CardContent>
+            </Card>
+        );
+    }
 
     if (isLoading || !mounted) {
         return (
@@ -33,9 +48,14 @@ export function KillListCard({ insights, isLoading }: KillListCardProps) {
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-sm text-muted-foreground">
-                        Your subscriptions are lean and optimized. No redundant or overlapping services detected.
-                    </p>
+                    {hasSubscriptions ? (
+                        <p className="text-sm text-muted-foreground">No obvious overlapping services were flagged in this review.</p>
+                    ) : (
+                        <div className="space-y-3">
+                            <p className="text-sm text-muted-foreground">Add a subscription to see spending insights here.</p>
+                            <Button asChild size="sm" variant="outline"><Link href="/dashboard/subscriptions">Add subscription</Link></Button>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         );

@@ -6,11 +6,15 @@ import { FinancialPulse } from '../components/financial-pulse';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend } from 'recharts';
 import { useMemo } from 'react';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { Skeleton } from '@/components/ui/skeleton';
+import { RetryError } from '@/components/retry-error';
 
 const COLORS = ['#3b82f6', '#8b5cf6', '#06b6d4', '#ec4899', '#f59e0b', '#10b981'];
 
 export default function AnalyticsPage() {
-    const { subscriptions, isLoading } = useSubscriptions();
+    const { subscriptions, isLoading, error, retry } = useSubscriptions();
     const { burnData, currentMonthLabel, annualSavings } = useAnalytics(subscriptions);
 
     const categoryData = useMemo(() => {
@@ -23,14 +27,48 @@ export default function AnalyticsPage() {
         return Object.entries(categories).map(([name, value]) => ({ name, value }));
     }, [subscriptions]);
 
+    const pageHeading = (
+        <div>
+            <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
+            <p className="text-sm text-muted-foreground mt-1">Subscription-based spending estimates and renewal context.</p>
+        </div>
+    );
+
+    if (error) {
+        return <div className="space-y-6">{pageHeading}<RetryError title="Analytics couldn’t load" onRetry={retry} /></div>;
+    }
+
+    if (isLoading) {
+        return (
+            <div className="space-y-6">
+                {pageHeading}
+                <Skeleton className="h-[340px] w-full rounded-xl" />
+                <div className="grid gap-6 lg:grid-cols-2">
+                    <Skeleton className="h-[340px] w-full rounded-xl" />
+                    <Skeleton className="h-[240px] w-full rounded-xl" />
+                </div>
+            </div>
+        );
+    }
+
+    if (subscriptions.length === 0) {
+        return (
+            <div className="space-y-6">
+                {pageHeading}
+                <Card className="glass border-border/40">
+                    <CardContent className="flex flex-col items-center py-12 text-center">
+                        <p className="font-medium">Your analytics will appear when you add a subscription.</p>
+                        <p className="mt-2 max-w-md text-sm text-muted-foreground">Add one manually or connect Gmail to find likely subscription receipts.</p>
+                        <Button asChild className="mt-5"><Link href="/dashboard/subscriptions">Add a subscription</Link></Button>
+                    </CardContent>
+                </Card>
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
-                <p className="text-sm text-muted-foreground mt-1">
-                    Deep dive into your spending patterns and future forecasts.
-                </p>
-            </div>
+            {pageHeading}
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <div className="lg:col-span-2">

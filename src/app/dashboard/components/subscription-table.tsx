@@ -30,7 +30,7 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
-import { BrainCircuit, CheckCircle2, Edit3, Search, Trash2, User, Mail, X } from 'lucide-react';
+import { BrainCircuit, CheckCircle2, Edit3, Plus, Search, Trash2, User, Mail, X } from 'lucide-react';
 import {
     Tooltip,
     TooltipContent,
@@ -40,6 +40,7 @@ import {
 import type { Subscription } from '@/types';
 import { CATEGORIES } from '@/types';
 import { format } from 'date-fns';
+import { RetryError } from '@/components/retry-error';
 
 interface SubscriptionTableProps {
     subscriptions: Subscription[] | null;
@@ -52,6 +53,9 @@ interface SubscriptionTableProps {
     onDelete: (id: string) => void;
     onVerify: (id: string) => void;
     isCompact?: boolean;
+    error?: Error | null;
+    onRetry?: () => void;
+    onAdd?: () => void;
 }
 
 export function SubscriptionTable({
@@ -65,6 +69,9 @@ export function SubscriptionTable({
     onDelete,
     onVerify,
     isCompact = false,
+    error,
+    onRetry,
+    onAdd,
 }: SubscriptionTableProps) {
     const [deletingId, setDeletingId] = useState<string | null>(null);
     const [removingId, setRemovingId] = useState<string | null>(null);
@@ -82,6 +89,16 @@ export function SubscriptionTable({
 
     const isUnverifiedAI = (sub: Subscription) =>
         sub.source === 'ai-detected' && !sub.verified;
+
+    if (error && !isLoading && onRetry) {
+        return (
+            <Card className="glass border-border/40">
+                <CardContent className="p-4">
+                    <RetryError title="Subscriptions didn’t load" onRetry={onRetry} />
+                </CardContent>
+            </Card>
+        );
+    }
 
     if (isLoading || !mounted) {
         return (
@@ -156,8 +173,28 @@ export function SubscriptionTable({
                             <User className="h-5 w-5 text-muted-foreground" />
                         </div>
                         <p className="text-sm text-muted-foreground">
-                            No subscriptions found. Add your first one!
+                            {searchTerm || filterCategory !== 'All'
+                                ? 'No subscriptions match these filters.'
+                                : 'Your subscription list is empty.'}
                         </p>
+                        {searchTerm || filterCategory !== 'All' ? (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="mt-4"
+                                onClick={() => { onSearchChange(''); onCategoryChange('All'); }}
+                            >
+                                Clear filters
+                            </Button>
+                        ) : onAdd ? (
+                            <Button size="sm" className="mt-4" onClick={onAdd}>
+                                <Plus className="mr-2 h-4 w-4" /> Add a subscription
+                            </Button>
+                        ) : (
+                            <Button asChild size="sm" className="mt-4">
+                                <Link href="/dashboard/subscriptions">Add a subscription</Link>
+                            </Button>
+                        )}
                     </div>
                 ) : (
                     <div className="space-y-2">

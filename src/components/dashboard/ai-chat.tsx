@@ -15,6 +15,7 @@ import { useUser, useFirebase } from '@/firebase';
 import { getIdToken } from 'firebase/auth';
 import { cn } from '@/lib/utils';
 import { SubZeroLogo } from '@/components/ui/logo';
+import { RetryError } from '@/components/retry-error';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -135,6 +136,7 @@ export function AIChat() {
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [failedQuery, setFailedQuery] = useState<string | null>(null);
     const bottomRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -151,12 +153,13 @@ export function AIChat() {
     }, [open]);
 
     const sendMessage = useCallback(
-        async (text: string) => {
+        async (text: string, isRetry = false) => {
             const query = text.trim();
             if (!query || isLoading || !user || !auth) return;
 
             setInput('');
             setIsLoading(true);
+            setFailedQuery(null);
 
             const userMsg: Message = {
                 id: crypto.randomUUID(),
@@ -172,7 +175,7 @@ export function AIChat() {
                 isTyping: true,
             };
 
-            setMessages((prev) => [...prev, userMsg, typingMsg]);
+            setMessages((prev) => [...prev, ...(isRetry ? [] : [userMsg]), typingMsg]);
 
             try {
                 const idToken = await getIdToken(user);
@@ -185,6 +188,7 @@ export function AIChat() {
                     body: JSON.stringify({ query }),
                 });
 
+                if (!res.ok) throw new Error('Chat request failed');
                 const data = await res.json();
                 const answer: string =
                     data.answer ?? "Sorry, I couldn't process that. Please try again.";
@@ -204,6 +208,7 @@ export function AIChat() {
                     ];
                 });
             } catch {
+                setFailedQuery(query);
                 setMessages((prev) => {
                     const filtered = prev.filter((m) => m.id !== 'typing');
                     return [
@@ -211,7 +216,7 @@ export function AIChat() {
                         {
                             id: crypto.randomUUID(),
                             role: 'assistant',
-                            content: "I'm having trouble connecting right now. Please try again.",
+                            content: "I couldn't get an answer just now. You can retry your question.",
                             displayContent: '',
                             referencedSubs: [],
                         },
@@ -298,6 +303,14 @@ export function AIChat() {
                                 messages.map((msg) => (
                                     <MessageBubble key={msg.id} message={msg} />
                                 ))
+                            )}
+                            {failedQuery && !isLoading && (
+                                <RetryError
+                                    compact
+                                    title="Answer didn’t load"
+                                    message="Retry your last question."
+                                    onRetry={() => void sendMessage(failedQuery, true)}
+                                />
                             )}
                             <div ref={bottomRef} />
                         </div>

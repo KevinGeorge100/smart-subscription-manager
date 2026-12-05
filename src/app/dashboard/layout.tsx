@@ -37,6 +37,7 @@ import { NotificationCenter } from './components/notification-center';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { AIChat } from '@/components/dashboard/ai-chat';
 import { ErrorBoundary } from '@/components/error-boundary';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 const navItems = [
@@ -58,7 +59,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         () => (user && firestore ? doc(firestore, 'users', user.uid) : null),
         [user, firestore]
     );
-    const { data: userData } = useDoc<UserType>(userDocRef);
+    const { data: userData, isLoading: profileLoading, error: profileError, retry: retryProfile } = useDoc<UserType>(userDocRef);
 
     // Resolved display name: Firestore firstName+lastName → Auth displayName → email prefix
     const firestoreName = userData
@@ -144,10 +145,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                                     </AvatarFallback>
                                 </Avatar>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-semibold truncate group-hover:text-primary transition-colors">{displayName}</p>
+                                    {profileLoading ? <Skeleton className="mb-1 h-4 w-24" /> : <p className="text-sm font-semibold truncate group-hover:text-primary transition-colors">{displayName}</p>}
                                     <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                                 </div>
                             </button>
+                            {profileError && <button type="button" onClick={retryProfile} className="mt-2 w-full text-left text-[11px] text-destructive hover:underline">Profile details unavailable · Retry</button>}
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" side="right" className="w-56 mb-2">
                             <DropdownMenuLabel className="font-normal">
@@ -156,6 +158,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                                     <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
                                 </div>
                             </DropdownMenuLabel>
+                            {profileError && <DropdownMenuItem onSelect={retryProfile} className="cursor-pointer text-destructive">Retry loading profile details</DropdownMenuItem>}
                             <DropdownMenuSeparator />
                             <DropdownMenuItem asChild className="cursor-pointer">
                                 <Link href="/dashboard/settings?tab=profile">
@@ -237,7 +240,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                             <DropdownMenuTrigger asChild>
                                 <button className="flex items-center gap-2 hover:opacity-80 transition-opacity focus:outline-none">
                                     <span className="hidden sm:inline text-sm font-medium text-muted-foreground">
-                                        {displayName}
+                                        {profileLoading ? <Skeleton className="h-4 w-20" /> : displayName}
                                     </span>
                                     <Avatar className="h-8 w-8 border border-border/50">
                                         <AvatarImage src={photoURL || ''} alt={displayName} className="object-cover" />
@@ -254,6 +257,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                                         <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
                                     </div>
                                 </DropdownMenuLabel>
+                                {profileError && <DropdownMenuItem onSelect={retryProfile} className="cursor-pointer text-destructive">Retry loading profile details</DropdownMenuItem>}
                                 <DropdownMenuSeparator className="lg:hidden" />
                                 <DropdownMenuItem asChild className="cursor-pointer">
                                     <Link href="/dashboard/settings?tab=profile">

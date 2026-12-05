@@ -5,15 +5,29 @@ import { CalendarClock } from 'lucide-react';
 import { format, differenceInDays, isBefore, addDays } from 'date-fns';
 import type { Subscription } from '@/types';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { RetryError } from '@/components/retry-error';
 
 interface UpcomingRenewalsProps {
     subscriptions: Subscription[] | null;
     isLoading: boolean;
+    error?: Error | null;
+    onRetry?: () => void;
 }
 
-export function UpcomingRenewals({ subscriptions, isLoading }: UpcomingRenewalsProps) {
+export function UpcomingRenewals({ subscriptions, isLoading, error, onRetry }: UpcomingRenewalsProps) {
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
+
+    if (error && !isLoading && onRetry) {
+        return (
+            <Card className="glass border-border/40">
+                <CardHeader className="pb-3"><CardTitle className="text-lg font-semibold">Upcoming Renewals</CardTitle></CardHeader>
+                <CardContent><RetryError compact title="Renewals didn’t load" onRetry={onRetry} /></CardContent>
+            </Card>
+        );
+    }
 
     if (isLoading || !mounted) {
         return (
@@ -50,9 +64,14 @@ export function UpcomingRenewals({ subscriptions, isLoading }: UpcomingRenewalsP
             </CardHeader>
             <CardContent>
                 {upcoming.length === 0 ? (
-                    <p className="text-sm text-muted-foreground text-center py-6">
-                        No renewals in the next 7 days 🎉
-                    </p>
+                    subscriptions?.length === 0 ? (
+                    <div className="space-y-3 py-5 text-center">
+                        <p className="text-sm text-muted-foreground">Add a subscription to see its next renewal here.</p>
+                        <Button asChild size="sm" variant="outline"><Link href="/dashboard/subscriptions">Add subscription</Link></Button>
+                    </div>
+                ) : (
+                    <p className="text-sm text-muted-foreground text-center py-6">No renewals in the next 7 days.</p>
+                    )
                 ) : (
                     <div className="space-y-2">
                         {upcoming.map((sub) => {

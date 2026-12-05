@@ -25,14 +25,21 @@ import type { ConnectedEmail } from '@/actions/gmail';
 import { formatDistanceToNow } from 'date-fns';
 import { useUser } from '@/firebase';
 import { Loader2 } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { RetryError } from '@/components/retry-error';
 
 interface QuickSyncCardProps {
     userId: string;
     accounts: ConnectedEmail[];
     onAccountsChanged: () => void; // triggers re-fetch in parent
+    isLoading?: boolean;
+    error?: Error | null;
+    onRetry?: () => void;
+    autoSyncError?: boolean;
+    onRetryAutoSync?: () => void;
 }
 
-export function QuickSyncCard({ userId, accounts, onAccountsChanged }: QuickSyncCardProps) {
+export function QuickSyncCard({ userId, accounts, onAccountsChanged, isLoading, error, onRetry, autoSyncError, onRetryAutoSync }: QuickSyncCardProps) {
     const { user } = useUser();
     const { toast } = useToast();
     const [isPending, startTransition] = useTransition();
@@ -102,7 +109,15 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged }: QuickSync
             </CardHeader>
 
             <CardContent className="space-y-3">
-
+                {isLoading ? (
+                    <div className="space-y-3" aria-label="Loading Gmail accounts">
+                        <Skeleton className="h-14 w-full" />
+                        <Skeleton className="h-9 w-full" />
+                    </div>
+                ) : error && onRetry ? (
+                    <RetryError compact title="Gmail accounts didn’t load" message="Your connection status is unavailable. Retry to check it again." onRetry={onRetry} />
+                ) : (
+                    <>
                 {/* No accounts — single connect prompt */}
                 {!isConnected && (
                     <div className="flex items-center gap-4 rounded-lg border border-dashed border-border/60 p-4">
@@ -182,11 +197,17 @@ export function QuickSyncCard({ userId, accounts, onAccountsChanged }: QuickSync
                     </div>
                 )}
 
+                {autoSyncError && onRetryAutoSync && (
+                    <RetryError compact title="Automatic sync didn’t finish" message="Your connected accounts are still available. You can retry the scan." onRetry={onRetryAutoSync} />
+                )}
+
                 {/* Privacy note */}
                 <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
                     <ShieldCheck className="h-3.5 w-3.5 flex-shrink-0" />
                     <span>Read-only access. Tokens are AES-256 encrypted.</span>
                 </div>
+                    </>
+                )}
             </CardContent>
         </Card>
     );
