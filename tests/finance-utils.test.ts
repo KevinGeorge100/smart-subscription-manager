@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { toINR, calculateAnnualSavings, calculateOptimization, EXCHANGE_RATES } from '../src/lib/finance-utils';
+import { toINR, calculateAnnualSavings, calculateOptimization, calculateSpendOutlook, EXCHANGE_RATES } from '../src/lib/finance-utils';
 import type { Subscription } from '../src/types';
 
 describe('finance-utils: toINR', () => {
@@ -160,5 +160,33 @@ describe('finance-utils: calculateOptimization', () => {
             assert.equal(typeof result[i].optimized, 'number');
             assert.equal(result[i].optimized, 800);
         }
+    });
+});
+
+describe('finance-utils: calculateSpendOutlook', () => {
+    it('keeps five run-rate context months and projects the current plus next eleven months', () => {
+        const subscriptions: Subscription[] = [
+            {
+                id: 'monthly', name: 'Monthly service', amount: 1000, billingCycle: 'monthly',
+                category: 'Software', renewalDate: new Date('2026-02-01T00:00:00Z'), userId: 'user-1',
+                source: 'manual', verified: true, originalCurrency: 'INR', amountInBaseCurrency: 1000,
+            },
+            {
+                id: 'annual', name: 'Annual service', amount: 12000, billingCycle: 'yearly',
+                category: 'Cloud', renewalDate: new Date('2026-03-20T00:00:00Z'), userId: 'user-1',
+                source: 'manual', verified: true, originalCurrency: 'INR', amountInBaseCurrency: 12000,
+            },
+        ];
+        const outlook = calculateSpendOutlook(subscriptions, new Date('2026-01-15T00:00:00Z'));
+        assert.equal(outlook.length, 17);
+        assert.equal(outlook[0].month, 'Aug 25');
+        assert.equal(outlook[4].month, 'Dec 25');
+        assert.equal(outlook[4].runRateEstimate, 2000);
+        assert.equal(outlook[5].month, 'Jan 26');
+        assert.equal(outlook[5].projected, 2000);
+        assert.equal(outlook[7].month, 'Mar 26');
+        assert.equal(outlook[7].projected, 14000);
+        assert.equal(outlook[16].month, 'Dec 26');
+        assert.equal(outlook.slice(5).length, 12);
     });
 });

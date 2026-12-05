@@ -30,9 +30,13 @@ flowchart LR
     Store --> Dashboard[Dashboard]
 ```
 
-The user can connect multiple Gmail accounts and initiate a sync. Gmail connection starts with a POST carrying the Firebase ID token; the server verifies it before creating a Google consent URL. The URL contains a random CSRF nonce, while a short-lived, HttpOnly, SameSite=Lax cookie stores the UID and nonce in an HMAC-signed payload. The callback validates the signature, expiry, cookie, and returned nonce, then consumes the cookie before saving tokens under that verified UID. On dashboard load, the client also requests a sync when the previous sync is at least 24 hours old. The server reads Gmail messages with the granted scope, sends candidate content to extraction, deduplicates detected subscriptions, and saves records under the authenticated user's Firestore path. The UI reads those records for analytics and chat context. There is no scheduled Gmail sync route.
+The user can connect multiple Gmail accounts and initiate a sync. Gmail connection starts with a POST carrying the Firebase ID token; the server verifies it before creating a Google consent URL. The URL contains a random CSRF nonce, while a short-lived, HttpOnly, SameSite=Lax cookie stores the UID and nonce in an HMAC-signed payload. The callback validates the signature, expiry, cookie, and returned nonce, then consumes the cookie before saving tokens under that verified UID. On dashboard load, the client also requests a sync when the previous sync is at least 24 hours old. Daily `/api/cron/sync` calls the same server-only sync core after authenticating Bearer `CRON_SECRET`, with bounded cross-user concurrency, per-user error isolation, and aggregate-count responses only. The server reads Gmail messages with the granted scope, sends candidate content to extraction, deduplicates detected subscriptions, and saves records under the verified user's Firestore path. The UI reads those records for analytics and chat context.
 
-The spend outlook is derived from the user's current subscription records, not transaction history. The five prior-month chart points show today's tracked-subscription monthly run-rate as an estimate; they do not reconstruct subscriptions active in those months. The current month and six future months show an arithmetic estimate using monthly equivalents and annual renewal charges.
+The spend outlook is derived from the user's current subscription records, not transaction history. Five prior-month context points show today's tracked-subscription monthly run-rate as an estimate; they do not reconstruct subscriptions active in those months. The current month and eleven future months show an arithmetic estimate using monthly equivalents and annual renewal charges. It is a 12-month projected horizon, not a statistical or machine-learning forecast.
+
+## Local Analytics ETL
+
+`analytics-etl/` is an optional, standalone Python 3.12 utility adapted from the earlier transaction import work. It accepts explicitly supplied CSV or JSON receipt/transaction exports, normalizes dates to ISO-8601 and amounts to INR minor units using explicit exchange rates, deterministically deduplicates entries, and classifies likely recurring charges. `schema.sql` separates users, merchants, exchange rates, receipts, transactions, and recurring subscriptions with keys and uniqueness constraints. SQLite is the default; `DATABASE_URL` enables PostgreSQL. This ETL is not a hosted ingestion path and does not write to Firebase.
 
 # Trust Boundaries
 
@@ -48,11 +52,11 @@ GitHub Actions checks pull requests and `main` with typecheck, lint, tests, appl
 
 # Background Jobs
 
-Vercel schedules `/api/cron/send-reminders` daily and `/api/cron/pulse` monthly. Both require a Bearer token matching `CRON_SECRET`. The reminder job queries upcoming renewals, sends eligible emails, and writes notifications. The pulse job reads users and their subscriptions and sends a monthly summary to eligible users. Gmail synchronization is triggered by the user or dashboard stale-sync behavior, not by cron.
+Vercel schedules `/api/cron/send-reminders` daily, `/api/cron/pulse` monthly, and `/api/cron/sync` daily. Each requires a Bearer token matching `CRON_SECRET`; the sync route also accepts authenticated POST for external schedulers. Gmail sync isolates per-user failures and returns aggregate counts only.
 
 # Observability
 
-`/api/health` checks process liveness. `/api/ready` reports whether core Firebase Admin configuration names are present without contacting Firebase. Critical server paths emit structured JSON events with component, event, duration/count metadata, and request IDs where available. Vercel function logs or container stdout/stderr can be filtered by these fields.
+`/api/health` checks process liveness and returns a timestamp plus non-sensitive boolean readiness indicators for Firebase Admin, Gmail OAuth, and Gemini configuration; it does not make network calls or expose credential values. `/api/ready` reports whether core Firebase Admin configuration names are present without contacting Firebase. Critical server paths emit structured JSON events with component, event, duration/count metadata, and request IDs where available. Vercel function logs or container stdout/stderr can be filtered by these fields.
 
 PostHog tracks `user_signed_up`, `dashboard_viewed`, `gmail_connected`, `subscriptions_synced_gmail`, and `subscription_added_manual`. Browser capture, automatic page views, and session recording are disabled. Event properties are allow-listed; server events use a SHA-256 hash of the Firebase UID as a pseudonymous distinct ID. Email addresses, receipt contents, subscription names, and financial amounts are not sent.
 

@@ -5,7 +5,7 @@
  *
  * Series:
  *  – Run-rate estimate : solid blue — current tracked subscriptions shown across past/current months
- *  – Projected : dashed cyan — current month + next 6 months, using arithmetic estimates
+ *  – Projected : dashed cyan — current month + next 11 months, using arithmetic estimates
  *  – Optimized : solid green [TOGGLE] — projected spend if all monthly subs
  *                switch to yearly billing (20% saving model)
  *
@@ -86,15 +86,15 @@ export function FinancialPulse({ data, currentMonth, annualSavings = 0 }: Financ
                             Subscription Spend Outlook
                         </CardTitle>
                         <CardDescription className="mt-0.5 text-xs">
-                            Current subscription run-rate and a six-month estimate. Past months repeat today’s tracked list; they are not transaction history.
+                            Current subscription run-rate and a 12-month estimate. Past months repeat today’s tracked list; they are not transaction history.
                         </CardDescription>
                     </div>
 
                     <div className="flex flex-col items-end gap-2">
-                        {/* Seven monthly periods: current month plus six projected months. */}
+                        {/* Twelve monthly periods: current month plus the next eleven months. */}
                         {totalProjected > 0 && (
                             <div className="rounded-md bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 text-right">
-                                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">7-month projected total</p>
+                                <p className="text-[10px] text-muted-foreground uppercase tracking-wide">12-month projected total</p>
                                 <p className="text-sm font-bold text-cyan-400">₹{totalProjected.toFixed(0)}</p>
                             </div>
                         )}

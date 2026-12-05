@@ -16,6 +16,7 @@ import { z } from 'zod';
 import { verifyAuth } from '@/lib/auth';
 import { logger, safeError } from '@/lib/logger';
 import { trackServerEvent } from '@/lib/analytics-server';
+import { addSubscriptionForVerifiedUser } from '@/lib/subscription-service';
 
 // ──────────────────────────────────────────────
 // Helpers
@@ -59,27 +60,14 @@ export async function addSubscription(
             return { success: false, error: subscriptionResult.error?.issues[0]?.message ?? 'Invalid subscription source.' };
         }
 
-        const db = await getAdminFirestore();
-        const ref = db.collection('users').doc(authUid).collection('subscriptions').doc();
-
-        await ref.set({
-            ...subscriptionResult.data,
-            id: ref.id,
-            userId: authUid,
-            source: sourceResult.data,
-            verified: sourceResult.data === 'manual',
-            originalCurrency: 'INR',
-            amountInBaseCurrency: subscriptionResult.data.amount,
-            renewalDate: subscriptionResult.data.renewalDate,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-        });
+        const result = await addSubscriptionForVerifiedUser(authUid, subscriptionResult.data, sourceResult.data);
+        if (!result.success) return result;
 
         if (sourceResult.data === 'manual') {
             await trackServerEvent(authUid, 'subscription_added_manual', {});
         }
 
-        return { success: true, id: ref.id };
+        return result;
     } catch (error: any) {
         logger.error('subscriptions', 'server_action_failed', undefined, { operation: 'add_subscription', ...safeError(error) });
         return { success: false, error: error?.message || 'Failed to add subscription' };

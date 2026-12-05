@@ -27,7 +27,7 @@ Status describes the current implementation; requirements without current suppor
 - [x] **Core feature 1 — Receipt discovery:** Search connected inboxes for likely invoice/receipt messages; extract service name, amount, billing cycle, category, and renewal date with Gemini; filter low-confidence detections. Candidate results are not considered user-confirmed until reviewed.
 - [x] **Core feature 2 — Subscription workspace:** Store user-owned records at `users/{uid}/subscriptions/{subscriptionId}`. Users can add, review/confirm, edit, dismiss, and delete subscriptions. Firestore rules and server-side ownership checks must prevent cross-user access.
 - [x] **Dashboard and analytics:** Show tracked-subscription totals, upcoming renewals, category/spending views, and estimated projections. Forecasts and savings scenarios must be labeled as estimates and their assumptions disclosed; they are arithmetic models, not historical transaction predictions.
-- [x] **Retention communications:** Provide configured renewal reminders and a monthly financial-pulse email through authenticated scheduled jobs. Users can manage available reminder preferences.
+- [x] **Retention communications:** Provide configured renewal reminders, a monthly financial-pulse email, and daily Gmail receipt synchronization through authenticated scheduled jobs. Users can manage available reminder preferences.
 - [x] **Assistant:** Answer questions using only the signed-in user's selected subscription context. Keep provider credentials server-side.
 - [x] **Product analytics:** PostHog tracks `user_signed_up`, `dashboard_viewed`, `gmail_connected`, `subscriptions_synced_gmail`, and `subscription_added_manual`. Browser autocapture and session recording are disabled; server identities are pseudonymous hashes. Events exclude email addresses, receipt contents, service names, raw user IDs, and financial amounts. `core_action_completed` and `item_exported` are not currently emitted.
 - [ ] **Export analytics:** If a user export capability is approved and built later, emit `item_exported`; no export feature is currently in scope or present.
@@ -35,7 +35,7 @@ Status describes the current implementation; requirements without current suppor
 
 ### Data ownership
 
-Production user records are partitioned by Firebase UID in Firestore. The optional Python/SQLite CSV analysis in this repository is a local operator tool, not part of the hosted user workspace and not an ingestion path into Firestore.
+Production user records are partitioned by Firebase UID in Firestore. The optional `analytics-etl/` Python/SQLite analysis is a local operator tool, not part of the hosted user workspace and not an ingestion path into Firestore. It accepts explicit JSON/CSV exports and supports PostgreSQL through `DATABASE_URL`.
 
 ## 4. Strictly Out of Scope
 
@@ -60,7 +60,7 @@ Targets below are proposed acceptance goals, not reported production results. In
 
 ## 6. Product and Data Assumptions
 
-- Gmail sync is user-initiated or triggered when the dashboard determines the last sync is at least 24 hours old; Gmail sync is not a scheduled cron task.
+- Gmail sync can be user-initiated, triggered when the dashboard determines the last sync is at least 24 hours old, or run daily by an authenticated cron route.
 - Gemini extracts subscription candidates, while the separate spending-insights function currently applies local heuristics. Do not describe all spending insights as Gemini-generated.
-- The 12-point burn chart shows five past months, the current month, and six future months. The forecast repeats subscription-based monthly equivalents and adds annual renewal charges; it does not use actual transaction history.
+- The spend outlook shows five historical context points followed by the current month and eleven future months (12 projected months total). Historical points repeat today's tracked-subscription monthly run-rate as an estimate; they do not reconstruct subscriptions active in those months. Forecast points use monthly equivalents and add annual renewal charges. This is arithmetic, not a statistical/ML forecast, and it does not use actual transaction history.
 - Any metric about personal transactions or savings requires a real, authorized dataset and a reproducible analysis. Never seed production screens or analytics with invented user data.

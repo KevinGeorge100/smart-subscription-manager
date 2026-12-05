@@ -12,7 +12,7 @@ Recurring charges are easy to miss when their receipts are spread across inboxes
 
 ## Key Features
 
-- **Gmail discovery:** OAuth connection for multiple Gmail accounts and user-initiated receipt scanning. The dashboard also checks whether the last sync is at least 24 hours old when it loads.
+- **Gmail discovery:** OAuth connection for multiple Gmail accounts, user-initiated receipt scanning, and an authenticated daily sync. The dashboard also checks whether the last sync is at least 24 hours old when it loads.
 - **AI extraction:** Genkit and Gemini extract subscription details from candidate emails.
 - **Ask SubZero:** The assistant answers dashboard questions using selected subscription fields.
 - **Financial analytics:** Spending trends, projections, and annual-plan savings estimates.
@@ -59,7 +59,7 @@ flowchart LR
 | Hosting | Vercel Production from `main`; branch/PR Preview deployments |
 | Data and identity | Firebase Auth, Firestore, and server-side Firebase Admin verification |
 | Operations | `/api/health`, `/api/ready`, structured JSON events, request IDs |
-| Scheduled work | Bearer-authenticated renewal reminder and monthly pulse routes |
+| Scheduled work | Bearer-authenticated daily Gmail sync, renewal reminder, and monthly pulse routes |
 | Releases | Semantic Versioning, annotated tags, validated GitHub Releases |
 | Recovery | Vercel rollback where available, or a history-preserving Git revert |
 | Sensitive token storage | AES-256-GCM encryption for stored Gmail OAuth tokens |
@@ -69,7 +69,7 @@ The Docker image is a portable alternate runtime; Vercel remains the primary pro
 ## Engineering Challenges Solved
 
 - **Secure multi-tenant operations:** Server actions verify the Firebase ID token and use its UID for privileged access, rejecting a conflicting caller-supplied UID.
-- **Reliable scheduled workloads:** Cron routes use Bearer authentication and explicit Vercel schedules. The removed Gmail sync cron is not part of the deployment; Gmail sync runs from the application.
+- **Reliable scheduled workloads:** Cron routes use Bearer authentication and explicit Vercel schedules. Gmail sync isolates user failures and returns aggregate job counts only.
 - **Portable runtime:** Next.js standalone output is packaged into a small production image that runs as a non-root user, independently of Vercel.
 - **Operational visibility:** Liveness and readiness probes, structured events, safe metadata, and request IDs make failures searchable without logging tokens or email bodies.
 
@@ -101,9 +101,11 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+python -m pip install -r analytics-etl/requirements.txt
+pytest analytics-etl/tests
 ```
 
-The current suite has **30 passing tests**. CI also validates the production container and probes `/api/health`.
+CI runs the Node checks, Python ETL tests, and validates the production container with `/api/health` probes. Run the optional local ETL with `python analytics-etl/pipeline.py --help`; see the [ETL guide](./analytics-etl/README.md). It reads only exports you explicitly provide and uses local SQLite by default.
 
 ## Documentation
 

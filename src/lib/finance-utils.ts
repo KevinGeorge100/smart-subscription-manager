@@ -10,6 +10,43 @@
 import type { BurnDataPoint, Subscription } from '@/types';
 import { addMonths, subMonths, format, isSameMonth } from 'date-fns';
 
+/**
+ * Build five past run-rate context points plus a current-and-next-eleven-month
+ * arithmetic outlook. Past values repeat today's tracked list and are estimates,
+ * not transaction history.
+ */
+export function calculateSpendOutlook(
+    subs: Subscription[],
+    now: Date = new Date(),
+    historyMonths = 5,
+    forecastMonths = 12,
+): BurnDataPoint[] {
+    const round = (amount: number) => Math.round(amount * 100) / 100;
+    const monthlyRunRate = subs.reduce((sum, sub) => {
+        const amount = sub.amountInBaseCurrency ?? sub.amount;
+        return sum + (sub.billingCycle === 'yearly' ? amount / 12 : amount);
+    }, 0);
+    const annualRenewalForMonth = (month: Date) => subs
+        .filter((sub) => sub.billingCycle === 'yearly' && isSameMonth(sub.renewalDate, month))
+        .reduce((sum, sub) => sum + (sub.amountInBaseCurrency ?? sub.amount), 0);
+
+    const points: BurnDataPoint[] = [];
+    for (let offset = historyMonths; offset > 0; offset--) {
+        const month = subMonths(now, offset);
+        points.push({ month: format(month, 'MMM yy'), runRateEstimate: round(monthlyRunRate) });
+    }
+    for (let offset = 0; offset < forecastMonths; offset++) {
+        const month = addMonths(now, offset);
+        const estimate = round(monthlyRunRate + annualRenewalForMonth(month));
+        points.push({
+            month: format(month, 'MMM yy'),
+            ...(offset === 0 ? { runRateEstimate: round(monthlyRunRate) } : {}),
+            projected: estimate,
+        });
+    }
+    return points;
+}
+
 // ── Exchange Rates (hardcoded, INR base) ──────────────────────────────────────
 
 export const EXCHANGE_RATES: Record<string, number> = {

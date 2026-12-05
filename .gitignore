@@ -54,3 +54,6 @@ node_modules
 # RuFlo files
 .claude-flow/
 credentials.json
+__pycache__/
+*.py[cod]
+/private-data/

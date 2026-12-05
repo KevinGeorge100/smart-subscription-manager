@@ -6,6 +6,7 @@ node_modules
 !.env.example
 coverage
 docs
+analytics-etl
 tests
 *.log
 npm-debug.log*
